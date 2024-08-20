@@ -1,0 +1,408 @@
+import 'package:flutter/material.dart';
+import '../storage/storageShare.dart';
+import 'package:flutter/services.dart';
+
+class Configpage extends StatefulWidget {
+  final String? IPV4;
+  final String? PORT;
+  final String? SSID;
+  final String? PASSWD;
+  final bool? TIME_DISPLAY;
+  final bool? TIME_FONT;
+  final String? TABLE_LINE;
+  final bool? TABLE_FONT;
+  final Function(List<String>) OnSubmit_CONFIG;
+  final VoidCallback RESET_CONFIG;
+  const Configpage({
+    Key? key,
+    required this.IPV4,
+    required this.PORT,
+    required this.SSID,
+    required this.PASSWD,
+    required this.TIME_DISPLAY,
+    required this.TIME_FONT,
+    required this.TABLE_LINE,
+    required this.TABLE_FONT,
+    required this.OnSubmit_CONFIG,
+    required this.RESET_CONFIG,
+  }) : super(key: key);
+
+  @override
+  State<Configpage> createState() => _ConfigpageState();
+}
+
+class _ConfigpageState extends State<Configpage> {
+  List<String> DATA_INPUT = List.filled(6, '');
+
+  @override
+  void initState() {
+    super.initState();
+    DATA_INPUT[0] = widget.SSID!;
+    DATA_INPUT[1] = widget.PASSWD!;
+    DATA_INPUT[2] = widget.TIME_DISPLAY! ? 'true' : 'false';
+    DATA_INPUT[3] = widget.TIME_FONT! ? '3x4' : '5x7';
+    DATA_INPUT[4] = widget.TABLE_LINE!;
+    DATA_INPUT[5] = widget.TABLE_FONT! ? '3x4' : '5x7';
+  }
+
+  void OnSubmit_WIFI(List<String> strings) {
+    if (strings[0].isNotEmpty) DATA_INPUT[0] = strings[0];
+    if (strings[1].isNotEmpty) DATA_INPUT[1] = strings[1];
+  }
+
+  void OnSubmit_TIME_DISPLAY(bool value) {
+    if (value)
+      DATA_INPUT[2] = 'true';
+    else
+      DATA_INPUT[2] = 'false';
+  }
+
+  void OnSubmit_TIME_FONT(bool value) {
+    if (value)
+      DATA_INPUT[3] = '3x4';
+    else
+      DATA_INPUT[3] = '5x7';
+  }
+
+  void OnSubmit_TABLE_LINE(List<String> strings) {
+    DATA_INPUT[4] = strings[0];
+  }
+
+  void OnSubmit_TABLE_FONT(bool value) {
+    if (value)
+      DATA_INPUT[5] = '3x4';
+    else
+      DATA_INPUT[5] = '5x7';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: double.infinity,
+      width: double.infinity,
+      // alignment: Alignment.center,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 15,
+              ),
+              Text(
+                "CÀI ĐẶT",
+                style: TextStyle(
+                    fontSize: 30,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: "ChakraPetch"),
+              ),
+              SizedBox(
+                height: 15,
+              ),
+              buildSettingsSection(
+                  widget.IPV4,
+                  widget.PORT,
+                  widget.SSID,
+                  widget.PASSWD,
+                  widget.TIME_DISPLAY,
+                  widget.TIME_FONT,
+                  widget.TABLE_LINE,
+                  widget.TABLE_FONT,
+                  OnSubmit_WIFI,
+                  OnSubmit_TIME_DISPLAY,
+                  OnSubmit_TIME_FONT,
+                  OnSubmit_TABLE_LINE,
+                  OnSubmit_TABLE_FONT),
+              SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      widget.RESET_CONFIG();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red, // Màu nền xanh lá cây
+                    ),
+                    child: Text('Reset',
+                        style: TextStyle(color: Colors.white)), // Màu chữ trắng
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      widget.OnSubmit_CONFIG(DATA_INPUT);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green, // Màu nền xanh lá cây
+                    ),
+                    child: Text('Lưu cấu hình',
+                        style: TextStyle(color: Colors.white)), // Màu chữ trắng
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget buildSettingsSection(
+    IPV4,
+    PORT,
+    SSID,
+    PASSWD,
+    TIME_DISPLAY,
+    TIME_FONT,
+    TABLE_LINE,
+    TABLE_FONT,
+    OnSubmit_WIFI,
+    OnSubmit_TIME_DISPLAY,
+    OnSubmit_TIME_FONT,
+    OnSubmit_LINE,
+    OnSubmit_TABLE_FONT) {
+  return Container(
+    width: double.infinity,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buildIPV4Row(IPV4),
+        buildPortRow(PORT),
+        buildSubtitle("Cấu hình WIFI"),
+        INPUT_CONFIG(
+            typeInput: "NO_REG",
+            onInputSubmitted: OnSubmit_WIFI,
+            inputNames: [SSID, PASSWD],
+            hintTexts: ['Enter SSID', 'Enter password']),
+        buildSubtitle("Cấu hình thời gian"),
+        DisplayOptionsWidget(
+            title: "Hiển thị",
+            onBooleanValueChange: OnSubmit_TIME_DISPLAY,
+            initialDisplayOption: TIME_DISPLAY,
+            option1: "Có",
+            option2: "Không"),
+        DisplayOptionsWidget(
+            title: "FONT",
+            onBooleanValueChange: OnSubmit_TIME_FONT,
+            initialDisplayOption: TIME_FONT,
+            option1: "3X4",
+            option2: "5X7"),
+        buildSubtitle("Cấu hình bảng tỷ giá"),
+        INPUT_CONFIG(
+            typeInput: "REG_LINE",
+            onInputSubmitted: OnSubmit_LINE,
+            inputNames: [TABLE_LINE],
+            hintTexts: ['Nhập số dòng']),
+        DisplayOptionsWidget(
+            title: "FONT",
+            onBooleanValueChange: OnSubmit_TABLE_FONT,
+            initialDisplayOption: TABLE_FONT,
+            option1: "3X4",
+            option2: "5X7"),
+      ],
+    ),
+  );
+}
+
+Widget buildIPV4Row(IPV4) {
+  return Row(
+    children: [
+      Text(
+        "IPV4:",
+        style: TextStyle(
+            fontSize: 25, fontWeight: FontWeight.bold, color: Colors.black),
+      ),
+      Text(
+        IPV4,
+        style: TextStyle(fontSize: 20),
+      ),
+    ],
+  );
+}
+
+Widget buildPortRow(PORT) {
+  return Row(
+    children: [
+      Text(
+        "PORT:",
+        style: TextStyle(
+            fontSize: 25, fontWeight: FontWeight.bold, color: Colors.black),
+      ),
+      Text(
+        PORT,
+        style: TextStyle(fontSize: 20),
+      ),
+    ],
+  );
+}
+
+Widget buildSubtitle(String text) {
+  return Text(
+    text,
+    style: TextStyle(
+        fontSize: 25,
+        color: Colors.black,
+        fontWeight: FontWeight.bold,
+        fontFamily: "ChakraPetch"),
+  );
+}
+
+///------------- INPUT WIFI -------------
+class INPUT_CONFIG extends StatelessWidget {
+  final List<String> inputNames;
+  final List<String> hintTexts;
+  final String typeInput;
+  final Function(List<String>) onInputSubmitted;
+  List<TextEditingController> controllers = [];
+
+  INPUT_CONFIG(
+      {required this.inputNames,
+      required this.typeInput,
+      required this.hintTexts,
+      required this.onInputSubmitted}) {
+    controllers =
+        List.generate(inputNames.length, (index) => TextEditingController());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<Widget> textFields = [];
+
+    if (typeInput == "REG_LINE") {
+      for (int i = 0; i < inputNames.length; i++) {
+        textFields.add(
+          Padding(
+            padding: EdgeInsets.all(8.0),
+            child: TextField(
+              controller: controllers[i],
+              // Onsubmit
+              onChanged: (value) {
+                onInputSubmitted(getTextFieldValues());
+              },
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^[1-9]|10$')),
+              ],
+              decoration: InputDecoration(
+                labelText: inputNames[i],
+                hintText: i < hintTexts.length ? hintTexts[i] : '',
+              ),
+            ),
+          ),
+        );
+      }
+    } else {
+      for (int i = 0; i < inputNames.length; i++) {
+        textFields.add(
+          Padding(
+            padding: EdgeInsets.all(8.0),
+            child: TextField(
+              controller: controllers[i],
+              // Onsubmit
+              onChanged: (value) {
+                onInputSubmitted(getTextFieldValues());
+              },
+              decoration: InputDecoration(
+                labelText: inputNames[i],
+                hintText: i < hintTexts.length ? hintTexts[i] : '',
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: textFields,
+    );
+  }
+
+  List<String> getTextFieldValues() {
+    List<String> values = [];
+    for (TextEditingController controller in controllers) {
+      values.add(controller.text);
+    }
+    return values;
+  }
+}
+
+///------------------- RADIO ------------------
+class DisplayOptionsWidget extends StatefulWidget {
+  final bool initialDisplayOption;
+  final String title;
+  final String option1;
+  final String option2;
+  final Function(bool) onBooleanValueChange;
+  DisplayOptionsWidget(
+      {required this.initialDisplayOption,
+      required this.title,
+      required this.option1,
+      required this.option2,
+      required this.onBooleanValueChange});
+  @override
+  _DisplayOptionsWidgetState createState() => _DisplayOptionsWidgetState();
+}
+
+class _DisplayOptionsWidgetState extends State<DisplayOptionsWidget> {
+  late bool _displayOption;
+
+  @override
+  void initState() {
+    super.initState();
+    _displayOption = widget.initialDisplayOption;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.title,
+          style: TextStyle(color: Colors.black, fontSize: 20, fontFamily: ''),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: RadioListTile(
+                title: Text(
+                  widget.option1,
+                ),
+                value: true,
+                groupValue: _displayOption,
+                onChanged: (value) {
+                  widget.onBooleanValueChange(value!);
+                  setState(() {
+                    _displayOption = value as bool;
+                  });
+                },
+              ),
+            ),
+            Expanded(
+              child: RadioListTile(
+                title: Text(
+                  widget.option2,
+                ),
+                value: false,
+                groupValue: _displayOption,
+                onChanged: (value) {
+                  widget.onBooleanValueChange(value!);
+                  setState(() {
+                    _displayOption = value as bool;
+                  });
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

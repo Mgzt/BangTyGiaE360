@@ -1,0 +1,456 @@
+import 'package:bangtygia/pages/configPage.dart';
+import 'package:bangtygia/pages/homePage.dart';
+import 'package:flutter/material.dart';
+import './setup.dart' as Setup;
+import 'package:animated_floating_buttons/animated_floating_buttons.dart';
+import '../storage/storageShare.dart';
+import 'dart:io';
+import 'package:intl/intl.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.white),
+        useMaterial3: true,
+      ),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );
+  }
+}
+
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+  final String title;
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+// --------------------------- SOCKET --------------------
+  bool connected = false;
+  Socket? _socket;
+  void connectToDevice() {
+    if (connected) {
+      _disconnectFromServer();
+    } else {
+      _connectToServer();
+    }
+
+    setState(() {});
+  }
+
+  void UpdateToDevice() {
+    Onsubmit_TABLE();
+    print("Update");
+  }
+
+  void _connectToServer() async {
+    if (connected) return;
+
+    try {
+      _socket = await Socket.connect(IPV4!, int.parse(PORT!));
+
+      _socket?.listen((data) {
+        // Handle received data here (if needed)
+      }, onDone: () {
+        setState(() {
+          connected = false;
+        });
+        print('Disconnected from server');
+      }, onError: (error) {
+        print('Socket error: $error');
+      });
+
+      setState(() {
+        connected = true;
+      });
+      print('Connected to server');
+    } catch (e) {
+      print('Error connecting to socket: $e');
+    }
+  }
+
+  void _disconnectFromServer() {
+    if (_socket != null) {
+      _socket?.close();
+      setState(() {
+        connected = false;
+        setState(() {});
+        _socket = null;
+      });
+      print('Disconnected from server');
+    }
+  }
+
+  void HANDLE_TEST() {
+    _socket?.writeln('TEST');
+  }
+
+  void HANDLE_SCAN() {
+    // _socket?.writeln('TEST');
+    print('SCAN');
+  }
+
+  void HANDLE_SAVE() async {
+    // Onsubmit_TABLE();
+    // _socket?.writeln('TEST');
+  }
+  //-----------------------------  DISPLAY --------------
+  bool loadingData = false;
+
+  bool pageTopage = true;
+  void ConfigToPage() {
+    // print("ConfigPage");
+    if (pageTopage)
+      pageTopage = false;
+    else
+      pageTopage = true;
+    _readDataAllStorage();
+
+    /// KHI ẤN NHẦM BẢNG TỶ GIÁ THÌ TỰ RESET LẠI THÀNH CŨ
+    setState(() {});
+  }
+
+//----------------- INIT ------------------------
+  @override
+  void initState() {
+    super.initState();
+    _sharedPreferencesService = SharedPreferencesService();
+    _readDataAllStorage();
+  }
+
+//---------------------------------- STORAGE ------------------
+  ///CONFIG
+  late SharedPreferencesService _sharedPreferencesService;
+  String? IPV4;
+  String? PORT;
+  String? SSID;
+  String? PASSWD;
+  bool? TIME_DISPLAY;
+  bool? TIME_FONT;
+  String? TABLE_LINE;
+  bool? TABLE_FONT;
+
+  void _readDataAllStorage() async {
+    IPV4 = await _readDataStorage('IPV4');
+    PORT = await _readDataStorage('PORT');
+    SSID = await _readDataStorage('SSID');
+    PASSWD = await _readDataStorage('PASSWD');
+    String? TIME_DISPLAY_STRING = await _readDataStorage('TIME_DISPLAY');
+    String? TIME_FONT_STRING = await _readDataStorage('TIME_FONT');
+    TABLE_LINE = await _readDataStorage('TABLE_LINE');
+    String? TABLE_FONT_STRING = await _readDataStorage('TABLE_FONT');
+    TIME_DISPLAY = (TIME_DISPLAY_STRING == 'true' ?? false);
+    TIME_FONT = (TIME_FONT_STRING == '3x4' ?? false);
+    TABLE_FONT = (TABLE_FONT_STRING == '3x4' ?? false);
+    data_table = await _readDataTableAllStorage();
+
+    if (data_table != null) {
+      loadingData = true;
+      setState(() {});
+    }
+  }
+
+  Future<String?> _readDataStorage(String key) async {
+    String? data = await _sharedPreferencesService.getValueByKey(key);
+    if (data == null) {
+      print('Không có dữ liệu');
+      return 'Not INIT !';
+    } else if (data.isEmpty) {
+      String value = '';
+      if (key == 'IPV4') value = '192.168.4.1';
+      if (key == 'PORT') value = '80';
+      if (key == 'SSID') value = 'BANG TY GIA';
+      if (key == 'PASSWD') value = '12345687';
+      if (key == 'TIME_DISPLAY') value = 'true';
+      if (key == 'TIME_FONT') value = '3x4';
+      if (key == 'TABLE_LINE') value = '4';
+      if (key == 'TABLE_FONT') value = '3x4';
+
+      _sharedPreferencesService.updateData(key, value);
+      String? updatedata = await _sharedPreferencesService.getValueByKey(key);
+      return updatedata;
+    } else {
+      return data;
+    }
+  }
+
+  Future<void> OnSubmit_CONFIG(List<String> strings) async {
+    print(strings);
+    String? SSID_STORAGE =
+        await _sharedPreferencesService.getValueByKey('SSID');
+    String? PASSWD_STORAGE =
+        await _sharedPreferencesService.getValueByKey('PASSWD');
+    String? TIME_DISPLAY_STORAGE =
+        await _sharedPreferencesService.getValueByKey('TIME_DISPLAY');
+    String? TIME_FONT_STORAGE =
+        await _sharedPreferencesService.getValueByKey('TIME_FONT');
+    String? TABLE_LINE_STORAGE =
+        await _sharedPreferencesService.getValueByKey('TABLE_LINE');
+    String? TABLE_FONT_STORAGE =
+        await _sharedPreferencesService.getValueByKey('TABLE_FONT');
+
+    if ((SSID_STORAGE != strings[0] || PASSWD_STORAGE != strings[1]) &&
+        (TIME_DISPLAY_STORAGE != strings[2] ||
+            TIME_FONT_STORAGE != strings[3] ||
+            TABLE_LINE_STORAGE != strings[4] ||
+            TABLE_FONT_STORAGE != strings[5])) {
+      String cmd_WIFINAME = 'WFNAME(${strings[0]})';
+      String cmd_WIFIPASS = 'WFPASS(${strings[1]})';
+      String cmd_wifi = cmd_WIFINAME + cmd_WIFIPASS;
+      String cmd_CONFIG =
+          'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
+      String cmd_wifi_config = cmd_wifi + cmd_CONFIG;
+      _socket?.writeln(cmd_wifi_config);
+      print("send wifi + config");
+    } else if (SSID_STORAGE != strings[0] || PASSWD_STORAGE != strings[1]) {
+      String cmd_WIFINAME = 'WFNAME(${strings[0]})';
+      String cmd_WIFIPASS = 'WFPASS(${strings[1]})';
+      String cmd_wifi = cmd_WIFINAME + cmd_WIFIPASS;
+      _socket?.writeln(cmd_wifi);
+      print("send wifi ");
+    } else if (TIME_DISPLAY_STORAGE != strings[2] ||
+        TIME_FONT_STORAGE != strings[3] ||
+        TABLE_LINE_STORAGE != strings[4] ||
+        TABLE_FONT_STORAGE != strings[5]) {
+      String cmd_CONFIG =
+          'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
+      _socket?.writeln(cmd_CONFIG);
+      print("send config");
+    } else {
+      String cmd_CONFIG =
+          'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
+      _socket?.writeln(cmd_CONFIG);
+      print("send config");
+    }
+    await _sharedPreferencesService.updateData('SSID', strings[0]);
+    await _sharedPreferencesService.updateData('PASSWD', strings[1]);
+    await _sharedPreferencesService.updateData('TIME_DISPLAY', strings[2]);
+    await _sharedPreferencesService.updateData('TIME_FONT', strings[3]);
+    await _sharedPreferencesService.updateData('TABLE_LINE', strings[4]);
+    await _sharedPreferencesService.updateData('TABLE_FONT', strings[5]);
+
+    List<List<String>>? data_table_read = await _readDataTableAllStorage();
+    if (data_table_read != null) {
+      for (int i = 0; i < data_table_read.length; i++) {
+        if (i >= int.parse(TABLE_LINE ?? '0')) {
+          data_table_read[i] = ['', '', ''];
+        }
+      }
+    }
+    await _sharedPreferencesService.saveParentData(data_table_read!);
+    // print(data_table_read);
+    _readDataAllStorage();
+    setState(() {});
+  }
+
+  Future<void> Reset_CONFIG() async {
+    _socket?.writeln('RESET');
+
+    /// Chưa biết cấu hình config thế nào
+    await _sharedPreferencesService.updateData('IPV4', '192.168.4.1');
+    await _sharedPreferencesService.updateData('PORT', '80');
+    await _sharedPreferencesService.updateData('SSID', 'BANG TY GIA');
+    await _sharedPreferencesService.updateData('PASSWD', '12345687');
+    await _sharedPreferencesService.updateData('TIME_DISPLAY', 'true');
+    await _sharedPreferencesService.updateData('TIME_FONT', '3x4');
+    await _sharedPreferencesService.updateData('TABLE_LINE', '4');
+    await _sharedPreferencesService.updateData('TABLE_FONT', '3x4');
+    _readDataAllStorage();
+    setState(() {});
+  }
+
+  ///BANG TY GIA
+  List<List<String>>? data_table;
+  Future<List<List<String>>?> _readDataTableAllStorage() async {
+    return await _sharedPreferencesService.getParentData();
+    // print(data_table);
+  }
+
+  void OnChange_table(List<List<String>> data_table_change) {
+    data_table = data_table_change;
+    // print(data_table);
+  }
+
+  void Onsubmit_TABLE() async {
+    // print(data_table);
+    await _sharedPreferencesService.saveParentData(data_table!);
+
+    ///----------------------- TIME BANG TY GIA ---------------
+    String cmd_time = 'TIME(';
+    var now = DateTime.now();
+
+    // Lấy giờ, phút, giây và chuyển thành 2 chữ số nếu cần
+    String gio = now.hour.toString().padLeft(2, '0');
+    String phut = now.minute.toString().padLeft(2, '0');
+    String giay = now.second.toString().padLeft(2, '0');
+
+    // Lấy ngày, tháng, năm và chuyển thành 2 chữ số nếu cần
+    String ngay = now.day.toString().padLeft(2, '0');
+    String thang = now.month.toString().padLeft(2, '0');
+    String nam = now.year.toString().substring(2); // Chỉ lấy 2 chữ số cuối
+
+    // Lấy thứ trong tuần (1: Thứ Hai, 2: Thứ Ba, ..., 7: Chủ Nhật) và chuyển thành 2 chữ số nếu cần
+    // Chú ý: Đổi số 7 thành 0 (Chủ Nhật)
+    int thu = now.weekday + 1;
+    String thuChuoi = thu.toString();
+    cmd_time += gio +
+        ':' +
+        phut +
+        ':' +
+        giay +
+        ' ' +
+        thuChuoi +
+        '-' +
+        ngay +
+        '-' +
+        thang +
+        '-' +
+        nam +
+        ',';
+
+    ///----------------------- DATA BANG TY GIA ---------------
+    String? TABLE_LINE_STORAGE =
+        await _sharedPreferencesService.getValueByKey('TABLE_LINE');
+    int line_MAX = int.parse(TABLE_LINE_STORAGE ?? '0');
+    print(line_MAX);
+    String cmd_data = 'DATA(';
+    for (int i = 0; i < line_MAX; i++) {
+      for (int j = 1; j < 3; j++) {
+        cmd_data += data_table![i][j];
+        cmd_data += ',';
+      }
+      if (i == (line_MAX - 1)) {
+        cmd_data =
+            cmd_data.replaceRange(cmd_data.length - 1, cmd_data.length, ')');
+      }
+    }
+
+    String cmd_FINAL = cmd_time + cmd_data;
+    // print(cmd_data);
+    _socket?.writeln(cmd_FINAL);
+    _readDataAllStorage();
+    setState(() {});
+  }
+
+  //----------------------------------------------------------------------------
+  @override
+  Widget build(BuildContext context) {
+    if (loadingData) {
+      return Scaffold(
+        resizeToAvoidBottomInset: true,
+        body: Container(
+          color: Setup.ColorConst.primaryColor,
+          child: pageTopage
+              ? homePage(
+                  HANDLE_TEST: HANDLE_TEST,
+                  HANDLE_SCAN: HANDLE_SCAN,
+                  HANDLE_SAVE: HANDLE_SAVE,
+                  isConnected: connected,
+                  OnSubmit_change: OnChange_table,
+                  OnSubmit_TABLE: Onsubmit_TABLE,
+                  data_table: data_table!,
+                  numberLine: int.parse(TABLE_LINE ?? '0'),
+                )
+              : Configpage(
+                  RESET_CONFIG: Reset_CONFIG,
+                  OnSubmit_CONFIG: OnSubmit_CONFIG,
+                  IPV4: IPV4,
+                  SSID: SSID,
+                  PORT: PORT,
+                  PASSWD: PASSWD,
+                  TIME_DISPLAY: TIME_DISPLAY,
+                  TIME_FONT: TIME_FONT,
+                  TABLE_LINE: TABLE_LINE,
+                  TABLE_FONT: TABLE_FONT,
+                ),
+        ),
+        floatingActionButton: AnimatedFloatingActionButton(
+            //Fab list
+            fabButtons: <Widget>[
+              ConfigPage(ConfigToPage, pageTopage),
+              UpdateDevice(UpdateToDevice),
+              ConnectDevice(connectToDevice, connected)
+            ],
+            key: key,
+            durationAnimation: 200,
+            colorStartAnimation: Colors.lightBlue,
+            colorEndAnimation: Colors.white,
+            animatedIconData: AnimatedIcons.menu_close //To principal button
+            ),
+      );
+    } else
+      return Scaffold(body: Center(child: CircularProgressIndicator()));
+  }
+
+  ///----------------- FLOATTING BUTTON -------------------
+  /// when you want to close the menu you have to create
+  final GlobalKey<AnimatedFloatingActionButtonState> key =
+      GlobalKey<AnimatedFloatingActionButtonState>();
+
+  /// and then assign it to the our widget library
+  Widget ConfigPage(ConfigToPage, bool pageTopage) {
+    return Container(
+      child: FloatingActionButton(
+        backgroundColor: Colors.green,
+        onPressed: ConfigToPage,
+        heroTag: "ConfigPage",
+        tooltip: 'Config',
+        child: Icon(
+          pageTopage ? Icons.settings : Icons.home,
+          size: 40,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
+  Widget ConnectDevice(connectToDevice, bool connected) {
+    return Container(
+      child: FloatingActionButton(
+        backgroundColor: connected ? Colors.red : Colors.green,
+        onPressed: connectToDevice,
+        heroTag: "ConnectDevice",
+        tooltip: 'Connect',
+        child: connected
+            ? Icon(
+                Icons.sensors_off,
+                size: 40,
+                color: Colors.white,
+              )
+            : Icon(
+                Icons.sensors,
+                size: 40,
+                color: Colors.white,
+              ),
+      ),
+    );
+  }
+
+  Widget UpdateDevice(UpdateToDevice) {
+    return Container(
+      child: FloatingActionButton(
+        backgroundColor: Colors.green,
+        onPressed: UpdateToDevice,
+        heroTag: "UpdateDevice",
+        tooltip: 'Update',
+        child: Icon(
+          Icons.update,
+          size: 40,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
