@@ -42,11 +42,25 @@ class _MyHomePageState extends State<MyHomePage> {
   Socket? _socket;
   void connectToDevice() {
     if (connected) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Ngắt kết nối .... "),
+          duration: Duration(seconds: 2),
+        ),
+      );
       _disconnectFromServer();
     } else {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Đang kết nối .... "),
+          duration: Duration(seconds: 5),
+        ),
+      );
+
       _connectToServer();
     }
-
     setState(() {});
   }
 
@@ -59,8 +73,8 @@ class _MyHomePageState extends State<MyHomePage> {
     if (connected) return;
 
     try {
-      _socket = await Socket.connect(IPV4!, int.parse(PORT!));
-
+      _socket = await Socket.connect(IPV4!, int.parse(PORT!))
+          .timeout(Duration(seconds: 5));
       _socket?.listen((data) {
         // Handle received data here (if needed)
       }, onDone: () {
@@ -70,14 +84,35 @@ class _MyHomePageState extends State<MyHomePage> {
         print('Disconnected from server');
       }, onError: (error) {
         print('Socket error: $error');
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Kết nối thất bại ! "),
+            duration: Duration(seconds: 2),
+          ),
+        );
       });
 
       setState(() {
         connected = true;
       });
       print('Connected to server');
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Kết nối thành công ! "),
+          duration: Duration(seconds: 2),
+        ),
+      );
     } catch (e) {
       print('Error connecting to socket: $e');
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Kết nối thất bại ! "),
+          duration: Duration(seconds: 2),
+        ),
+      );
     }
   }
 
@@ -90,22 +125,75 @@ class _MyHomePageState extends State<MyHomePage> {
         _socket = null;
       });
       print('Disconnected from server');
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Ngắt kết nối thành công ! "),
+          duration: Duration(seconds: 1),
+        ),
+      );
     }
   }
 
-  void HANDLE_TEST() {
-    _socket?.writeln('TEST');
+  void HANDLE_TEST(BuildContext context) async {
+    if (connected) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Đang kiểm tra LED ... "),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      _socket?.writeln('TEST');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Chưa kết nối với thiết bị !"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
-  void HANDLE_SCAN() {
-    // _socket?.writeln('TEST');
-    print('SCAN');
+  void HANDLE_SCAN(BuildContext context) async {
+    if (connected) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Tính năng sẽ được cập nhật sau !"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Chưa kết nối với thiết bị !"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
-  void HANDLE_SAVE() async {
-    // Onsubmit_TABLE();
-    // _socket?.writeln('TEST');
+  void HANDLE_SAVE(BuildContext context) async {
+    if (connected) {
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(
+      //     content: Text("Đang cập nhật ... "),
+      //     duration: Duration(seconds: 2),
+      //   ),
+      // );
+    } else {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Chưa kết nối với thiết bị !"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
   }
+
   //-----------------------------  DISPLAY --------------
   bool loadingData = false;
 
@@ -253,22 +341,47 @@ class _MyHomePageState extends State<MyHomePage> {
     // print(data_table_read);
     _readDataAllStorage();
     setState(() {});
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Đã lưu cấu hình thiết bị !"),
+        duration: Duration(seconds: 2),
+      ),
+    );
   }
 
   Future<void> Reset_CONFIG() async {
-    _socket?.writeln('RESET');
+    if (!connected) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Chưa kết nối thiết bị"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Reset cấu hình mặc định thiết bị..."),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      _socket?.writeln('RESET');
 
-    /// Chưa biết cấu hình config thế nào
-    await _sharedPreferencesService.updateData('IPV4', '192.168.4.1');
-    await _sharedPreferencesService.updateData('PORT', '80');
-    await _sharedPreferencesService.updateData('SSID', 'BANG TY GIA');
-    await _sharedPreferencesService.updateData('PASSWD', '12345687');
-    await _sharedPreferencesService.updateData('TIME_DISPLAY', 'true');
-    await _sharedPreferencesService.updateData('TIME_FONT', '3x4');
-    await _sharedPreferencesService.updateData('TABLE_LINE', '4');
-    await _sharedPreferencesService.updateData('TABLE_FONT', '3x4');
-    _readDataAllStorage();
-    setState(() {});
+      /// Chưa biết cấu hình config thế nào
+      await _sharedPreferencesService.updateData('IPV4', '192.168.4.1');
+      await _sharedPreferencesService.updateData('PORT', '80');
+      await _sharedPreferencesService.updateData('SSID', 'BANG TY GIA');
+      await _sharedPreferencesService.updateData('PASSWD', '12345687');
+      await _sharedPreferencesService.updateData('TIME_DISPLAY', 'true');
+      await _sharedPreferencesService.updateData('TIME_FONT', '3x4');
+      await _sharedPreferencesService.updateData('TABLE_LINE', '4');
+      await _sharedPreferencesService.updateData('TABLE_FONT', '3x4');
+      _readDataAllStorage();
+      setState(() {});
+    }
   }
 
   ///BANG TY GIA
@@ -284,64 +397,90 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void Onsubmit_TABLE() async {
-    // print(data_table);
-    await _sharedPreferencesService.saveParentData(data_table!);
+    if (!connected) {
+      print("Chưa kết nối với thiết bị !");
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Chưa kết nối với thiết bị !"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Đang cập nhật .... "),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      //  print(data_table);
+      await _sharedPreferencesService.saveParentData(data_table!);
 
-    ///----------------------- TIME BANG TY GIA ---------------
-    String cmd_time = 'TIME(';
-    var now = DateTime.now();
+      ///----------------------- TIME BANG TY GIA ---------------
+      String cmd_time = 'TIME(';
+      var now = DateTime.now();
 
-    // Lấy giờ, phút, giây và chuyển thành 2 chữ số nếu cần
-    String gio = now.hour.toString().padLeft(2, '0');
-    String phut = now.minute.toString().padLeft(2, '0');
-    String giay = now.second.toString().padLeft(2, '0');
+      // Lấy giờ, phút, giây và chuyển thành 2 chữ số nếu cần
+      String gio = now.hour.toString().padLeft(2, '0');
+      String phut = now.minute.toString().padLeft(2, '0');
+      String giay = now.second.toString().padLeft(2, '0');
 
-    // Lấy ngày, tháng, năm và chuyển thành 2 chữ số nếu cần
-    String ngay = now.day.toString().padLeft(2, '0');
-    String thang = now.month.toString().padLeft(2, '0');
-    String nam = now.year.toString().substring(2); // Chỉ lấy 2 chữ số cuối
+      // Lấy ngày, tháng, năm và chuyển thành 2 chữ số nếu cần
+      String ngay = now.day.toString().padLeft(2, '0');
+      String thang = now.month.toString().padLeft(2, '0');
+      String nam = now.year.toString().substring(2); // Chỉ lấy 2 chữ số cuối
 
-    // Lấy thứ trong tuần (1: Thứ Hai, 2: Thứ Ba, ..., 7: Chủ Nhật) và chuyển thành 2 chữ số nếu cần
-    // Chú ý: Đổi số 7 thành 0 (Chủ Nhật)
-    int thu = now.weekday + 1;
-    String thuChuoi = thu.toString();
-    cmd_time += gio +
-        ':' +
-        phut +
-        ':' +
-        giay +
-        ' ' +
-        thuChuoi +
-        '-' +
-        ngay +
-        '-' +
-        thang +
-        '-' +
-        nam +
-        ',';
+      // Lấy thứ trong tuần (1: Thứ Hai, 2: Thứ Ba, ..., 7: Chủ Nhật) và chuyển thành 2 chữ số nếu cần
+      // Chú ý: Đổi số 7 thành 0 (Chủ Nhật)
+      int thu = now.weekday + 1;
+      String thuChuoi = thu.toString();
+      cmd_time += gio +
+          ':' +
+          phut +
+          ':' +
+          giay +
+          ' ' +
+          thuChuoi +
+          '-' +
+          ngay +
+          '-' +
+          thang +
+          '-' +
+          nam +
+          ',';
 
-    ///----------------------- DATA BANG TY GIA ---------------
-    String? TABLE_LINE_STORAGE =
-        await _sharedPreferencesService.getValueByKey('TABLE_LINE');
-    int line_MAX = int.parse(TABLE_LINE_STORAGE ?? '0');
-    print(line_MAX);
-    String cmd_data = 'DATA(';
-    for (int i = 0; i < line_MAX; i++) {
-      for (int j = 1; j < 3; j++) {
-        cmd_data += data_table![i][j];
-        cmd_data += ',';
+      ///----------------------- DATA BANG TY GIA ---------------
+      String? TABLE_LINE_STORAGE =
+          await _sharedPreferencesService.getValueByKey('TABLE_LINE');
+      int line_MAX = int.parse(TABLE_LINE_STORAGE ?? '0');
+      //print(line_MAX);
+      String cmd_data = 'DATA(';
+      for (int i = 0; i < line_MAX; i++) {
+        for (int j = 1; j < 3; j++) {
+          cmd_data += data_table![i][j];
+          cmd_data += ',';
+        }
+        if (i == (line_MAX - 1)) {
+          cmd_data =
+              cmd_data.replaceRange(cmd_data.length - 1, cmd_data.length, ')');
+        }
       }
-      if (i == (line_MAX - 1)) {
-        cmd_data =
-            cmd_data.replaceRange(cmd_data.length - 1, cmd_data.length, ')');
-      }
+
+      String cmd_FINAL = cmd_time + cmd_data;
+      //print(cmd_data);
+      print(cmd_FINAL);
+      _socket?.writeln(cmd_FINAL);
+      _readDataAllStorage();
+      setState(() {});
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Đã cập nhật ! "),
+          duration: Duration(seconds: 2),
+        ),
+      );
     }
-
-    String cmd_FINAL = cmd_time + cmd_data;
-    // print(cmd_data);
-    _socket?.writeln(cmd_FINAL);
-    _readDataAllStorage();
-    setState(() {});
   }
 
   //----------------------------------------------------------------------------
@@ -416,7 +555,10 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  Widget ConnectDevice(connectToDevice, bool connected) {
+  Widget ConnectDevice(
+    connectToDevice,
+    bool connected,
+  ) {
     return Container(
       child: FloatingActionButton(
         backgroundColor: connected ? Colors.red : Colors.green,

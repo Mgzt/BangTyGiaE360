@@ -9,9 +9,9 @@ class homePage extends StatefulWidget {
   final bool isConnected;
   final List<List<String>> data_table;
   final VoidCallback OnSubmit_TABLE;
-  final VoidCallback HANDLE_TEST;
-  final VoidCallback HANDLE_SCAN;
-  final VoidCallback HANDLE_SAVE;
+  final Function(BuildContext) HANDLE_TEST;
+  final Function(BuildContext) HANDLE_SCAN;
+  final Function(BuildContext) HANDLE_SAVE;
   final Function(List<List<String>>) OnSubmit_change;
   const homePage({
     Key? key,

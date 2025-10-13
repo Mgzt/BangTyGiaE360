@@ -17,6 +17,7 @@ class BangTyGia extends StatefulWidget {
 
 class _BangTyGiaState extends State<BangTyGia> {
   late List<List<String>> data_table = [];
+
   @override
   void initState() {
     super.initState();
@@ -139,7 +140,7 @@ class InputRowWidget extends StatelessWidget {
   final int index;
   final List<String> table_data_element;
   final Function(List<String>, int) onInputValuesChanged;
-
+  int NumberOfLine = 5;
   InputRowWidget(this.index,
       {required this.onInputValuesChanged, required this.table_data_element});
 
@@ -184,10 +185,11 @@ class InputRowWidget extends StatelessWidget {
             padding: EdgeInsets.all(8.0),
             child: TextField(
               style: TextStyle(color: Colors.green),
-              keyboardType: TextInputType.number,
+              keyboardType: TextInputType.numberWithOptions(decimal: false),
               inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^[1-9]\d{0,3}$')),
-                // giới hạn 4 số
+                LengthLimitingTextInputFormatter(
+                    NumberOfLine), // giới hạn 5 chữ số
+                FilteringTextInputFormatter.digitsOnly,
               ],
               controller: controllers[1],
               decoration: InputDecoration(
@@ -204,9 +206,11 @@ class InputRowWidget extends StatelessWidget {
             child: TextField(
               style: TextStyle(color: Colors.red),
               controller: controllers[2],
-              keyboardType: TextInputType.number,
+              keyboardType: TextInputType.numberWithOptions(decimal: false),
               inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^[1-9]\d{0,3}$')),
+                LengthLimitingTextInputFormatter(
+                    NumberOfLine), // giới hạn 5 chữ số
+                FilteringTextInputFormatter.digitsOnly,
               ],
               decoration: InputDecoration(
                 hintText: table_data_element[2].isEmpty

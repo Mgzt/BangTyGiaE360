@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 class ConnectActive extends StatefulWidget {
   final VoidCallback OnSubmit_TABLE;
-  final VoidCallback HANDLE_TEST;
-  final VoidCallback HANDLE_SCAN;
-  final VoidCallback HANDLE_SAVE;
+  final Function(BuildContext) HANDLE_TEST;
+  final Function(BuildContext) HANDLE_SCAN;
+  final Function(BuildContext) HANDLE_SAVE;
   const ConnectActive({
     Key? key,
     required this.OnSubmit_TABLE,
@@ -42,7 +42,7 @@ class _ConnectActiveState extends State<ConnectActive> {
                 children: [
                   ElevatedButton(
                     onPressed: () {
-                      widget.HANDLE_TEST();
+                      widget.HANDLE_TEST(context);
                     },
                     style: ButtonStyle(
                       backgroundColor: MaterialStateProperty.all<Color>(
@@ -64,7 +64,7 @@ class _ConnectActiveState extends State<ConnectActive> {
                   ),
                   ElevatedButton(
                     onPressed: () {
-                      widget.HANDLE_SCAN();
+                      widget.HANDLE_SCAN(context);
                     },
                     style: ButtonStyle(
                       backgroundColor: MaterialStateProperty.all<Color>(
@@ -84,7 +84,7 @@ class _ConnectActiveState extends State<ConnectActive> {
                   ),
                   ElevatedButton(
                     onPressed: () {
-                      // widget.HANDLE_SAVE();
+                      widget.HANDLE_SAVE(context);
                       widget.OnSubmit_TABLE();
                     },
                     style: ButtonStyle(
