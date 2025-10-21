@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import './setup.dart' as Setup;
 import 'package:animated_floating_buttons/animated_floating_buttons.dart';
 import '../storage/storageShare.dart';
+import 'constants/app_constants.dart';
 import 'dart:io';
 import 'package:intl/intl.dart';
 
@@ -235,17 +236,17 @@ class _MyHomePageState extends State<MyHomePage> {
   bool? TABLE_FONT;
 
   void _readDataAllStorage() async {
-    IPV4 = await _readDataStorage('IPV4');
-    PORT = await _readDataStorage('PORT');
-    SSID = await _readDataStorage('SSID');
-    PASSWD = await _readDataStorage('PASSWD');
-    String? TIME_DISPLAY_STRING = await _readDataStorage('TIME_DISPLAY');
-    String? TIME_FONT_STRING = await _readDataStorage('TIME_FONT');
-    TABLE_LINE = await _readDataStorage('TABLE_LINE');
-    String? TABLE_FONT_STRING = await _readDataStorage('TABLE_FONT');
-    TIME_DISPLAY = (TIME_DISPLAY_STRING == 'true' ?? false);
-    TIME_FONT = (TIME_FONT_STRING == '3x4' ?? false);
-    TABLE_FONT = (TABLE_FONT_STRING == '3x4' ?? false);
+    IPV4 = await _readDataStorage(AppConstants.KEY_IPV4);
+    PORT = await _readDataStorage(AppConstants.KEY_PORT);
+    SSID = await _readDataStorage(AppConstants.KEY_SSID);
+    PASSWD = await _readDataStorage(AppConstants.KEY_PASSWD);
+    String? TIME_DISPLAY_STRING = await _readDataStorage(AppConstants.KEY_TIME_DISPLAY);
+    String? TIME_FONT_STRING = await _readDataStorage(AppConstants.KEY_TIME_FONT);
+    TABLE_LINE = await _readDataStorage(AppConstants.KEY_TABLE_LINE);
+    String? TABLE_FONT_STRING = await _readDataStorage(AppConstants.KEY_TABLE_FONT);
+    TIME_DISPLAY = (TIME_DISPLAY_STRING == AppConstants.BOOL_TRUE);
+    TIME_FONT = (TIME_FONT_STRING == AppConstants.FONT_TYPE_3X4);
+    TABLE_FONT = (TABLE_FONT_STRING == AppConstants.FONT_TYPE_3X4);
     data_table = await _readDataTableAllStorage();
 
     if (data_table != null) {
@@ -257,15 +258,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<String?> _readDataStorage(String key) async {
     String? data = await _sharedPreferencesService.getValueByKey(key);
     if (data == null || data.isEmpty) {
-    String value = '';
-    if (key == 'IPV4') value = '192.168.4.1';
-    if (key == 'PORT') value = '80';
-    if (key == 'SSID') value = 'BANG TY GIA';
-    if (key == 'PASSWD') value = '12345687';
-    if (key == 'TIME_DISPLAY') value = 'true';
-    if (key == 'TIME_FONT') value = '3x4';
-    if (key == 'TABLE_LINE') value = '4';
-    if (key == 'TABLE_FONT') value = '3x4';
+    String value = AppConstants.getDefaultValue(key);
 
     _sharedPreferencesService.updateData(key, value);
     String? updatedata = await _sharedPreferencesService.getValueByKey(key);
@@ -371,15 +364,15 @@ class _MyHomePageState extends State<MyHomePage> {
       );
       _socket?.writeln('RESET');
 
-      /// Chưa biết cấu hình config thế nào
-      await _sharedPreferencesService.updateData('IPV4', '192.168.4.1');
-      await _sharedPreferencesService.updateData('PORT', '80');
-      await _sharedPreferencesService.updateData('SSID', 'BANG TY GIA');
-      await _sharedPreferencesService.updateData('PASSWD', '12345687');
-      await _sharedPreferencesService.updateData('TIME_DISPLAY', 'true');
-      await _sharedPreferencesService.updateData('TIME_FONT', '3x4');
-      await _sharedPreferencesService.updateData('TABLE_LINE', '4');
-      await _sharedPreferencesService.updateData('TABLE_FONT', '3x4');
+      /// Reset to default configuration
+      await _sharedPreferencesService.updateData(AppConstants.KEY_IPV4, AppConstants.DEFAULT_IPV4);
+      await _sharedPreferencesService.updateData(AppConstants.KEY_PORT, AppConstants.DEFAULT_PORT);
+      await _sharedPreferencesService.updateData(AppConstants.KEY_SSID, AppConstants.DEFAULT_SSID);
+      await _sharedPreferencesService.updateData(AppConstants.KEY_PASSWD, AppConstants.DEFAULT_PASSWORD);
+      await _sharedPreferencesService.updateData(AppConstants.KEY_TIME_DISPLAY, AppConstants.DEFAULT_TIME_DISPLAY);
+      await _sharedPreferencesService.updateData(AppConstants.KEY_TIME_FONT, AppConstants.DEFAULT_TIME_FONT);
+      await _sharedPreferencesService.updateData(AppConstants.KEY_TABLE_LINE, AppConstants.DEFAULT_TABLE_LINE);
+      await _sharedPreferencesService.updateData(AppConstants.KEY_TABLE_FONT, AppConstants.DEFAULT_TABLE_FONT);
       _readDataAllStorage();
       setState(() {});
     }
