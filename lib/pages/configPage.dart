@@ -303,13 +303,20 @@ class INPUT_CONFIG extends StatelessWidget {
             padding: EdgeInsets.all(8.0),
             child: TextField(
               controller: controllers[i],
+              // Input validation based on field type
+              inputFormatters: _getInputFormatters(i),
+              maxLength: _getMaxLength(i),
               // Onsubmit
               onChanged: (value) {
-                onInputSubmitted(getTextFieldValues());
+                if (_validateInput(value, i)) {
+                  onInputSubmitted(getTextFieldValues());
+                }
               },
               decoration: InputDecoration(
                 labelText: inputNames[i],
                 hintText: i < hintTexts.length ? hintTexts[i] : '',
+                errorText: _getErrorText(controllers[i].text, i),
+                counterText: '', // Hide character counter
               ),
             ),
           ),
@@ -321,6 +328,49 @@ class INPUT_CONFIG extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: textFields,
     );
+  }
+
+  // Input validation helper methods
+  List<TextInputFormatter> _getInputFormatters(int index) {
+    if (inputNames[index].contains('SSID')) {
+      // SSID: allow alphanumeric and basic symbols, max 32 chars
+      return [LengthLimitingTextInputFormatter(32)];
+    } else if (inputNames[index].contains('PASSWD')) {
+      // Password: allow all printable characters, max 63 chars
+      return [
+        LengthLimitingTextInputFormatter(63),
+        FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9!@#$%^&*()_+=\-\[\]{}|;:,.<>?]')),
+      ];
+    }
+    return [];
+  }
+
+  int? _getMaxLength(int index) {
+    if (inputNames[index].contains('SSID')) return 32;
+    if (inputNames[index].contains('PASSWD')) return 63;
+    return null;
+  }
+
+  bool _validateInput(String value, int index) {
+    if (inputNames[index].contains('SSID')) {
+      return value.length >= 1 && value.length <= 32;
+    } else if (inputNames[index].contains('PASSWD')) {
+      return value.length >= 8 && value.length <= 63; // WPA2 minimum
+    }
+    return true;
+  }
+
+  String? _getErrorText(String value, int index) {
+    if (value.isEmpty) return null;
+    
+    if (inputNames[index].contains('SSID')) {
+      if (value.length > 32) return 'SSID quá dài (tối đa 32 ký tự)';
+      if (value.trim().isEmpty) return 'SSID không được để trống';
+    } else if (inputNames[index].contains('PASSWD')) {
+      if (value.length < 8) return 'Mật khẩu ít nhất 8 ký tự';
+      if (value.length > 63) return 'Mật khẩu quá dài (tối đa 63 ký tự)';
+    }
+    return null;
   }
 
   List<String> getTextFieldValues() {
