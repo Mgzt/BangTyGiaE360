@@ -42,22 +42,10 @@ class _MyHomePageState extends State<MyHomePage> {
   Socket? _socket;
   void connectToDevice() {
     if (connected) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Ngắt kết nối .... "),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      _showSnackBar("Ngắt kết nối .... ");
       _disconnectFromServer();
     } else {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Đang kết nối .... "),
-          duration: Duration(seconds: 5),
-        ),
-      );
+      _showSnackBar("Đang kết nối .... ", duration: Duration(seconds: 5));
 
       _connectToServer();
     }
@@ -220,6 +208,18 @@ class _MyHomePageState extends State<MyHomePage> {
     _socket?.close();
     _socket = null;
     super.dispose();
+  }
+
+  // Helper method to show SnackBar messages
+  void _showSnackBar(String message, {Duration? duration}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: duration ?? Duration(seconds: 2),
+        ),
+      );
   }
 
 //---------------------------------- STORAGE ------------------
