@@ -218,6 +218,13 @@ class _MyHomePageState extends State<MyHomePage> {
     _readDataAllStorage();
   }
 
+  @override
+  void dispose() {
+    _socket?.close();
+    _socket = null;
+    super.dispose();
+  }
+
 //---------------------------------- STORAGE ------------------
   ///CONFIG
   late SharedPreferencesService _sharedPreferencesService;
