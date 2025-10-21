@@ -61,7 +61,6 @@ class _MyHomePageState extends State<MyHomePage> {
 
       _connectToServer();
     }
-    setState(() {});
   }
 
   void UpdateToDevice() {
@@ -121,7 +120,6 @@ class _MyHomePageState extends State<MyHomePage> {
       _socket?.close();
       setState(() {
         connected = false;
-        setState(() {});
         _socket = null;
       });
       print('Disconnected from server');
@@ -207,7 +205,6 @@ class _MyHomePageState extends State<MyHomePage> {
     _readDataAllStorage();
 
     /// KHI ẤN NHẦM BẢNG TỶ GIÁ THÌ TỰ RESET LẠI THÀNH CŨ
-    setState(() {});
   }
 
 //----------------- INIT ------------------------
