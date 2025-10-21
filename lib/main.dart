@@ -252,26 +252,23 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Future<String?> _readDataStorage(String key) async {
     String? data = await _sharedPreferencesService.getValueByKey(key);
-    if (data == null) {
-      print('Không có dữ liệu');
-      return 'Not INIT !';
-    } else if (data.isEmpty) {
-      String value = '';
-      if (key == 'IPV4') value = '192.168.4.1';
-      if (key == 'PORT') value = '80';
-      if (key == 'SSID') value = 'BANG TY GIA';
-      if (key == 'PASSWD') value = '12345687';
-      if (key == 'TIME_DISPLAY') value = 'true';
-      if (key == 'TIME_FONT') value = '3x4';
-      if (key == 'TABLE_LINE') value = '4';
-      if (key == 'TABLE_FONT') value = '3x4';
+    if (data == null || data.isEmpty) {
+    String value = '';
+    if (key == 'IPV4') value = '192.168.4.1';
+    if (key == 'PORT') value = '80';
+    if (key == 'SSID') value = 'BANG TY GIA';
+    if (key == 'PASSWD') value = '12345687';
+    if (key == 'TIME_DISPLAY') value = 'true';
+    if (key == 'TIME_FONT') value = '3x4';
+    if (key == 'TABLE_LINE') value = '4';
+    if (key == 'TABLE_FONT') value = '3x4';
 
-      _sharedPreferencesService.updateData(key, value);
-      String? updatedata = await _sharedPreferencesService.getValueByKey(key);
-      return updatedata;
-    } else {
-      return data;
-    }
+    _sharedPreferencesService.updateData(key, value);
+    String? updatedata = await _sharedPreferencesService.getValueByKey(key);
+    return updatedata;
+  } else {
+    return data;
+  }
   }
 
   Future<void> OnSubmit_CONFIG(List<String> strings) async {

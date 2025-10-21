@@ -14,12 +14,7 @@ class SharedPreferencesService {
 
   Future<String?> getValueByKey(String key) async {
     await _initPreferences();
-    String? value = await _prefs?.getString(key);
-    if (value == null) {
-      await addData(key, "");
-      return _prefs?.getString(key);
-    } else
-      return _prefs?.getString(key);
+    return _prefs.getString(key);
   }
 
   Future<void> addData(String key, String value) async {
@@ -48,18 +43,11 @@ class SharedPreferencesService {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? parentDataJson = prefs.getString(keyParentData);
 
-    if (parentDataJson != null) {
-      List<dynamic> parentDataList = jsonDecode(parentDataJson);
-      List<List<String>> parentData =
-          parentDataList.map((e) => List<String>.from(e)).toList();
-      return parentData;
-    } else {
-      // Tạo một ma trận mặc định nếu không có dữ liệu trong SharedPreferences
-      List<List<String>> defaultData =
-          List.generate(MAX_LINE, (_) => List.filled(3, ''));
-      return defaultData;
+    List<dynamic> parentDataList = jsonDecode(parentDataJson);
+    List<List<String>> parentData =
+        parentDataList.map((e) => List<String>.from(e)).toList();
+    return parentData;
     }
-  }
 
   Future<void> saveParentData(List<List<String>> parentData) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
