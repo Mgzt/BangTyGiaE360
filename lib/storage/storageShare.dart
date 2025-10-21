@@ -39,15 +39,29 @@ class SharedPreferencesService {
 
   /// Ma trận
   static const String keyParentData = 'table_data';
+  
   Future<List<List<String>>> getParentData() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? parentDataJson = prefs.getString(keyParentData);
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? parentDataJson = prefs.getString(keyParentData);
 
-    List<dynamic> parentDataList = jsonDecode(parentDataJson);
-    List<List<String>> parentData =
-        parentDataList.map((e) => List<String>.from(e)).toList();
-    return parentData;
+      if (parentDataJson == null) {
+        return _getDefaultTableData();
+      }
+
+      List<dynamic> parentDataList = jsonDecode(parentDataJson);
+      List<List<String>> parentData =
+          parentDataList.map((e) => List<String>.from(e)).toList();
+      return parentData;
+    } catch (e) {
+      print('Error parsing table data: $e');
+      return _getDefaultTableData();
     }
+  }
+
+  List<List<String>> _getDefaultTableData() {
+    return List.generate(MAX_LINE, (index) => ['', '', '']);
+  }
 
   Future<void> saveParentData(List<List<String>> parentData) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
