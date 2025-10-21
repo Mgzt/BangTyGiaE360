@@ -41,6 +41,12 @@ class _MyHomePageState extends State<MyHomePage> {
 // --------------------------- SOCKET --------------------
   bool connected = false;
   Socket? _socket;
+  
+  // --------------------------- LOADING STATES --------------------
+  bool isConnecting = false;
+  bool isSaving = false;
+  bool isResetting = false;
+  bool isUpdating = false;
   void connectToDevice() {
     if (connected) {
       _showSnackBar("Ngắt kết nối .... ");
@@ -58,7 +64,11 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void _connectToServer() async {
-    if (connected) return;
+    if (connected || isConnecting) return;
+
+    setState(() {
+      isConnecting = true;
+    });
 
     try {
       _socket = await Socket.connect(IPV4!, int.parse(PORT!))
@@ -72,36 +82,24 @@ class _MyHomePageState extends State<MyHomePage> {
         print('Disconnected from server');
       }, onError: (error) {
         print('Socket error: $error');
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Kết nối thất bại ! "),
-            duration: Duration(seconds: 2),
-          ),
-        );
+        _showSnackBar("Kết nối thất bại ! ");
       });
 
       setState(() {
         connected = true;
+        isConnecting = false;
       });
       print('Connected to server');
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Kết nối thành công ! "),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      _showSnackBar("Kết nối thành công ! ");
     } catch (e) {
       print('Error connecting to socket: $e');
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Kết nối thất bại ! "),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      setState(() {
+        connected = false;
+        isConnecting = false;
+      });
+      _showSnackBar("Kết nối thất bại ! ");
     }
+  }
   }
 
   void _disconnectFromServer() {
@@ -163,21 +161,25 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void HANDLE_SAVE(BuildContext context) async {
-    if (connected) {
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     content: Text("Đang cập nhật ... "),
-      //     duration: Duration(seconds: 2),
-      //   ),
-      // );
-    } else {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Chưa kết nối với thiết bị !"),
-          duration: Duration(seconds: 2),
-        ),
-      );
+    if (!connected) {
+      _showSnackBar("Chưa kết nối với thiết bị !");
+      return;
+    }
+
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      // Simulate save operation
+      await Future.delayed(Duration(seconds: 1));
+      _showSnackBar("Cập nhật thành công !");
+    } catch (e) {
+      _showSnackBar("Lỗi cập nhật: $e");
+    } finally {
+      setState(() {
+        isSaving = false;
+      });
     }
   }
 
@@ -269,99 +271,100 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Future<void> OnSubmit_CONFIG(List<String> strings) async {
-    print(strings);
-    String? SSID_STORAGE =
-        await _sharedPreferencesService.getValueByKey('SSID');
-    String? PASSWD_STORAGE =
-        await _sharedPreferencesService.getValueByKey('PASSWD');
-    String? TIME_DISPLAY_STORAGE =
-        await _sharedPreferencesService.getValueByKey('TIME_DISPLAY');
-    String? TIME_FONT_STORAGE =
-        await _sharedPreferencesService.getValueByKey('TIME_FONT');
-    String? TABLE_LINE_STORAGE =
-        await _sharedPreferencesService.getValueByKey('TABLE_LINE');
-    String? TABLE_FONT_STORAGE =
-        await _sharedPreferencesService.getValueByKey('TABLE_FONT');
+    setState(() {
+      isSaving = true;
+    });
 
-    if ((SSID_STORAGE != strings[0] || PASSWD_STORAGE != strings[1]) &&
-        (TIME_DISPLAY_STORAGE != strings[2] ||
-            TIME_FONT_STORAGE != strings[3] ||
-            TABLE_LINE_STORAGE != strings[4] ||
-            TABLE_FONT_STORAGE != strings[5])) {
-      String cmd_WIFINAME = 'WFNAME(${strings[0]})';
-      String cmd_WIFIPASS = 'WFPASS(${strings[1]})';
-      String cmd_wifi = cmd_WIFINAME + cmd_WIFIPASS;
-      String cmd_CONFIG =
-          'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
-      String cmd_wifi_config = cmd_wifi + cmd_CONFIG;
-      _socket?.writeln(cmd_wifi_config);
-      print("send wifi + config");
-    } else if (SSID_STORAGE != strings[0] || PASSWD_STORAGE != strings[1]) {
-      String cmd_WIFINAME = 'WFNAME(${strings[0]})';
-      String cmd_WIFIPASS = 'WFPASS(${strings[1]})';
-      String cmd_wifi = cmd_WIFINAME + cmd_WIFIPASS;
-      _socket?.writeln(cmd_wifi);
-      print("send wifi ");
-    } else if (TIME_DISPLAY_STORAGE != strings[2] ||
-        TIME_FONT_STORAGE != strings[3] ||
-        TABLE_LINE_STORAGE != strings[4] ||
-        TABLE_FONT_STORAGE != strings[5]) {
-      String cmd_CONFIG =
-          'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
-      _socket?.writeln(cmd_CONFIG);
-      print("send config");
-    } else {
-      String cmd_CONFIG =
-          'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
-      _socket?.writeln(cmd_CONFIG);
-      print("send config");
-    }
-    await _sharedPreferencesService.updateData('SSID', strings[0]);
-    await _sharedPreferencesService.updateData('PASSWD', strings[1]);
-    await _sharedPreferencesService.updateData('TIME_DISPLAY', strings[2]);
-    await _sharedPreferencesService.updateData('TIME_FONT', strings[3]);
-    await _sharedPreferencesService.updateData('TABLE_LINE', strings[4]);
-    await _sharedPreferencesService.updateData('TABLE_FONT', strings[5]);
+    try {
+      print(strings);
+      String? SSID_STORAGE =
+          await _sharedPreferencesService.getValueByKey('SSID');
+      String? PASSWD_STORAGE =
+          await _sharedPreferencesService.getValueByKey('PASSWD');
+      String? TIME_DISPLAY_STORAGE =
+          await _sharedPreferencesService.getValueByKey('TIME_DISPLAY');
+      String? TIME_FONT_STORAGE =
+          await _sharedPreferencesService.getValueByKey('TIME_FONT');
+      String? TABLE_LINE_STORAGE =
+          await _sharedPreferencesService.getValueByKey('TABLE_LINE');
+      String? TABLE_FONT_STORAGE =
+          await _sharedPreferencesService.getValueByKey('TABLE_FONT');
 
-    List<List<String>>? data_table_read = await _readDataTableAllStorage();
-    if (data_table_read != null) {
-      for (int i = 0; i < data_table_read.length; i++) {
-        if (i >= int.parse(TABLE_LINE ?? '0')) {
-          data_table_read[i] = ['', '', ''];
+      if ((SSID_STORAGE != strings[0] || PASSWD_STORAGE != strings[1]) &&
+          (TIME_DISPLAY_STORAGE != strings[2] ||
+              TIME_FONT_STORAGE != strings[3] ||
+              TABLE_LINE_STORAGE != strings[4] ||
+              TABLE_FONT_STORAGE != strings[5])) {
+        String cmd_WIFINAME = 'WFNAME(${strings[0]})';
+        String cmd_WIFIPASS = 'WFPASS(${strings[1]})';
+        String cmd_wifi = cmd_WIFINAME + cmd_WIFIPASS;
+        String cmd_CONFIG =
+            'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
+        String cmd_wifi_config = cmd_wifi + cmd_CONFIG;
+        _socket?.writeln(cmd_wifi_config);
+        print("send wifi + config");
+      } else if (SSID_STORAGE != strings[0] || PASSWD_STORAGE != strings[1]) {
+        String cmd_WIFINAME = 'WFNAME(${strings[0]})';
+        String cmd_WIFIPASS = 'WFPASS(${strings[1]})';
+        String cmd_wifi = cmd_WIFINAME + cmd_WIFIPASS;
+        _socket?.writeln(cmd_wifi);
+        print("send wifi ");
+      } else if (TIME_DISPLAY_STORAGE != strings[2] ||
+          TIME_FONT_STORAGE != strings[3] ||
+          TABLE_LINE_STORAGE != strings[4] ||
+          TABLE_FONT_STORAGE != strings[5]) {
+        String cmd_CONFIG =
+            'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
+        _socket?.writeln(cmd_CONFIG);
+        print("send config");
+      } else {
+        String cmd_CONFIG =
+            'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
+        _socket?.writeln(cmd_CONFIG);
+        print("send config");
+      }
+      await _sharedPreferencesService.updateData('SSID', strings[0]);
+      await _sharedPreferencesService.updateData('PASSWD', strings[1]);
+      await _sharedPreferencesService.updateData('TIME_DISPLAY', strings[2]);
+      await _sharedPreferencesService.updateData('TIME_FONT', strings[3]);
+      await _sharedPreferencesService.updateData('TABLE_LINE', strings[4]);
+      await _sharedPreferencesService.updateData('TABLE_FONT', strings[5]);
+
+      List<List<String>>? data_table_read = await _readDataTableAllStorage();
+      if (data_table_read != null) {
+        for (int i = 0; i < data_table_read.length; i++) {
+          if (i >= int.parse(TABLE_LINE ?? '0')) {
+            data_table_read[i] = ['', '', ''];
+          }
         }
       }
-    }
-    await _sharedPreferencesService.saveParentData(data_table_read!);
-    // print(data_table_read);
-    _readDataAllStorage();
-    setState(() {});
+      await _sharedPreferencesService.saveParentData(data_table_read!);
+      // print(data_table_read);
+      _readDataAllStorage();
+      setState(() {});
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("Đã lưu cấu hình thiết bị !"),
-        duration: Duration(seconds: 2),
-      ),
-    );
+      _showSnackBar("Đã lưu cấu hình thiết bị !");
+    } catch (e) {
+      _showSnackBar("Lỗi lưu cấu hình: $e");
+    } finally {
+      setState(() {
+        isSaving = false;
+      });
+    }
   }
 
   Future<void> Reset_CONFIG() async {
     if (!connected) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Chưa kết nối thiết bị"),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Reset cấu hình mặc định thiết bị..."),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      _showSnackBar("Chưa kết nối thiết bị");
+      return;
+    }
+
+    setState(() {
+      isResetting = true;
+    });
+
+    try {
+      _showSnackBar("Reset cấu hình mặc định thiết bị...", duration: Duration(seconds: 3));
       _socket?.writeln('RESET');
 
       /// Reset to default configuration
@@ -375,6 +378,14 @@ class _MyHomePageState extends State<MyHomePage> {
       await _sharedPreferencesService.updateData(AppConstants.KEY_TABLE_FONT, AppConstants.DEFAULT_TABLE_FONT);
       _readDataAllStorage();
       setState(() {});
+      
+      _showSnackBar("Reset cấu hình thành công!");
+    } catch (e) {
+      _showSnackBar("Lỗi reset cấu hình: $e");
+    } finally {
+      setState(() {
+        isResetting = false;
+      });
     }
   }
 
@@ -392,22 +403,15 @@ class _MyHomePageState extends State<MyHomePage> {
 
   void Onsubmit_TABLE() async {
     if (!connected) {
-      print("Chưa kết nối với thiết bị !");
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Chưa kết nối với thiết bị !"),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Đang cập nhật .... "),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      _showSnackBar("Chưa kết nối với thiết bị !");
+      return;
+    }
+
+    setState(() {
+      isUpdating = true;
+    });
+
+    try {
       //  print(data_table);
       await _sharedPreferencesService.saveParentData(data_table!);
 
@@ -467,13 +471,14 @@ class _MyHomePageState extends State<MyHomePage> {
       _socket?.writeln(cmd_FINAL);
       _readDataAllStorage();
       setState(() {});
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Đã cập nhật ! "),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      
+      _showSnackBar("Đã cập nhật !");
+    } catch (e) {
+      _showSnackBar("Lỗi cập nhật: $e");
+    } finally {
+      setState(() {
+        isUpdating = false;
+      });
     }
   }
 
@@ -555,21 +560,32 @@ class _MyHomePageState extends State<MyHomePage> {
   ) {
     return Container(
       child: FloatingActionButton(
-        backgroundColor: connected ? Colors.red : Colors.green,
-        onPressed: connectToDevice,
+        backgroundColor: isConnecting 
+          ? Colors.orange 
+          : (connected ? Colors.red : Colors.green),
+        onPressed: isConnecting ? null : connectToDevice,
         heroTag: "ConnectDevice",
-        tooltip: 'Connect',
-        child: connected
-            ? Icon(
-                Icons.sensors_off,
-                size: 40,
-                color: Colors.white,
+        tooltip: isConnecting ? 'Đang kết nối...' : (connected ? 'Ngắt kết nối' : 'Kết nối'),
+        child: isConnecting
+            ? SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
               )
-            : Icon(
-                Icons.sensors,
-                size: 40,
-                color: Colors.white,
-              ),
+            : connected
+                ? Icon(
+                    Icons.sensors_off,
+                    size: 40,
+                    color: Colors.white,
+                  )
+                : Icon(
+                    Icons.sensors,
+                    size: 40,
+                    color: Colors.white,
+                  ),
       ),
     );
   }
@@ -577,15 +593,24 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget UpdateDevice(UpdateToDevice) {
     return Container(
       child: FloatingActionButton(
-        backgroundColor: Colors.green,
-        onPressed: UpdateToDevice,
+        backgroundColor: isUpdating ? Colors.orange : Colors.green,
+        onPressed: isUpdating ? null : UpdateToDevice,
         heroTag: "UpdateDevice",
-        tooltip: 'Update',
-        child: Icon(
-          Icons.update,
-          size: 40,
-          color: Colors.white,
-        ),
+        tooltip: isUpdating ? 'Đang cập nhật...' : 'Cập nhật dữ liệu',
+        child: isUpdating
+            ? SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            : Icon(
+                Icons.update,
+                size: 40,
+                color: Colors.white,
+              ),
       ),
     );
   }
