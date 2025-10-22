@@ -31,6 +31,19 @@
 
 ## 🚀 **Google Play Console Steps**
 
+### Quick Start
+```bash
+# Verify AAB is ready
+./verify_aab.sh
+
+# Check upload checklist
+cat docs/deployment/UPLOAD_CHECKLIST.md
+```
+
+### Detailed Guides
+- **📋 Quick Checklist**: [`docs/deployment/UPLOAD_CHECKLIST.md`](docs/deployment/UPLOAD_CHECKLIST.md)
+- **📚 Complete Guide**: [`docs/deployment/GOOGLE_PLAY_GUIDE.md`](docs/deployment/GOOGLE_PLAY_GUIDE.md)
+
 ### 1. **Create App Listing**
 1. Go to [Google Play Console](https://play.google.com/console)
 2. Create new app
@@ -42,13 +55,15 @@
 
 ### 2. **Upload App Bundle**
 1. Go to "Production" → "Create new release"
-2. Upload `app-release.aab`
+2. Upload `app-release.aab` (39MB)
 3. Add release notes
 4. Submit for review
 
 ### 3. **Required Assets**
-- App Icon: 512x512 PNG
-- Feature Graphic: 1024x500 PNG
+Available in `docs/app-store-assets/`:
+- App Icon: 512x512 PNG (`playstore.png`)
+- Feature Graphic: 1024x500 PNG (`anhNoiBat.png`)
+- Screenshots: `s1.png, s2.png, s3.jpg, s4.png`
 - Screenshots: Phone, Tablet (if applicable)
 - Privacy Policy URL (if collecting data)
 
