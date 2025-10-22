@@ -1,5 +1,6 @@
 /// Application constants for BangTyGiaE360
 /// Contains all hardcoded values moved from main.dart for better maintainability
+library;
 
 class AppConstants {
   // Network Configuration

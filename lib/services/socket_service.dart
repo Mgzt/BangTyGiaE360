@@ -20,7 +20,7 @@ class SocketService {
       final socket = await Socket.connect(
         _stateManager.ipv4 ?? AppConstants.DEFAULT_IPV4,
         int.parse(_stateManager.port ?? AppConstants.DEFAULT_PORT),
-      ).timeout(Duration(seconds: 5));
+      ).timeout(const Duration(seconds: 5));
       
       // Set up socket listeners
       socket.listen(

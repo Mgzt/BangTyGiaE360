@@ -2,11 +2,9 @@ import 'package:bangtygia/pages/configPage.dart';
 import 'package:bangtygia/pages/homePage.dart';
 import 'package:flutter/material.dart';
 import './setup.dart' as Setup;
-import 'package:animated_floating_buttons/animated_floating_buttons.dart';
-import '../storage/storageShare.dart';
+import '../storage/mockStorageShare.dart';
 import 'constants/app_constants.dart';
 import 'dart:io';
-import 'package:intl/intl.dart';
 
 void main() {
   runApp(const MyApp());
@@ -52,7 +50,7 @@ class _MyHomePageState extends State<MyHomePage> {
       _showSnackBar("Ngắt kết nối .... ");
       _disconnectFromServer();
     } else {
-      _showSnackBar("Đang kết nối .... ", duration: Duration(seconds: 5));
+      _showSnackBar("Đang kết nối .... ", duration: const Duration(seconds: 5));
 
       _connectToServer();
     }
@@ -72,7 +70,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
     try {
       _socket = await Socket.connect(IPV4!, int.parse(PORT!))
-          .timeout(Duration(seconds: 5));
+          .timeout(const Duration(seconds: 5));
       _socket?.listen((data) {
         // Handle received data here (if needed)
       }, onDone: () {
@@ -100,7 +98,6 @@ class _MyHomePageState extends State<MyHomePage> {
       _showSnackBar("Kết nối thất bại ! ");
     }
   }
-  }
 
   void _disconnectFromServer() {
     if (_socket != null) {
@@ -112,7 +109,7 @@ class _MyHomePageState extends State<MyHomePage> {
       print('Disconnected from server');
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Ngắt kết nối thành công ! "),
           duration: Duration(seconds: 1),
         ),
@@ -124,7 +121,7 @@ class _MyHomePageState extends State<MyHomePage> {
     if (connected) {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Đang kiểm tra LED ... "),
           duration: Duration(seconds: 2),
         ),
@@ -132,7 +129,7 @@ class _MyHomePageState extends State<MyHomePage> {
       _socket?.writeln('TEST');
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Chưa kết nối với thiết bị !"),
           duration: Duration(seconds: 2),
         ),
@@ -144,7 +141,7 @@ class _MyHomePageState extends State<MyHomePage> {
     if (connected) {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Tính năng sẽ được cập nhật sau !"),
           duration: Duration(seconds: 2),
         ),
@@ -152,7 +149,7 @@ class _MyHomePageState extends State<MyHomePage> {
     } else {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Chưa kết nối với thiết bị !"),
           duration: Duration(seconds: 2),
         ),
@@ -172,7 +169,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
     try {
       // Simulate save operation
-      await Future.delayed(Duration(seconds: 1));
+      await Future.delayed(const Duration(seconds: 1));
       _showSnackBar("Cập nhật thành công !");
     } catch (e) {
       _showSnackBar("Lỗi cập nhật: $e");
@@ -189,10 +186,11 @@ class _MyHomePageState extends State<MyHomePage> {
   bool pageTopage = true;
   void ConfigToPage() {
     // print("ConfigPage");
-    if (pageTopage)
+    if (pageTopage) {
       pageTopage = false;
-    else
+    } else {
       pageTopage = true;
+    }
     _readDataAllStorage();
 
     /// KHI ẤN NHẦM BẢNG TỶ GIÁ THÌ TỰ RESET LẠI THÀNH CŨ
@@ -220,7 +218,7 @@ class _MyHomePageState extends State<MyHomePage> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          duration: duration ?? Duration(seconds: 2),
+          duration: duration ?? const Duration(seconds: 2),
         ),
       );
   }
@@ -242,13 +240,13 @@ class _MyHomePageState extends State<MyHomePage> {
     PORT = await _readDataStorage(AppConstants.KEY_PORT);
     SSID = await _readDataStorage(AppConstants.KEY_SSID);
     PASSWD = await _readDataStorage(AppConstants.KEY_PASSWD);
-    String? TIME_DISPLAY_STRING = await _readDataStorage(AppConstants.KEY_TIME_DISPLAY);
-    String? TIME_FONT_STRING = await _readDataStorage(AppConstants.KEY_TIME_FONT);
+    String? timeDisplayString = await _readDataStorage(AppConstants.KEY_TIME_DISPLAY);
+    String? timeFontString = await _readDataStorage(AppConstants.KEY_TIME_FONT);
     TABLE_LINE = await _readDataStorage(AppConstants.KEY_TABLE_LINE);
-    String? TABLE_FONT_STRING = await _readDataStorage(AppConstants.KEY_TABLE_FONT);
-    TIME_DISPLAY = (TIME_DISPLAY_STRING == AppConstants.BOOL_TRUE);
-    TIME_FONT = (TIME_FONT_STRING == AppConstants.FONT_TYPE_3X4);
-    TABLE_FONT = (TABLE_FONT_STRING == AppConstants.FONT_TYPE_3X4);
+    String? tableFontString = await _readDataStorage(AppConstants.KEY_TABLE_FONT);
+    TIME_DISPLAY = (timeDisplayString == AppConstants.BOOL_TRUE);
+    TIME_FONT = (timeFontString == AppConstants.FONT_TYPE_3X4);
+    TABLE_FONT = (tableFontString == AppConstants.FONT_TYPE_3X4);
     data_table = await _readDataTableAllStorage();
 
     if (data_table != null) {
@@ -277,50 +275,50 @@ class _MyHomePageState extends State<MyHomePage> {
 
     try {
       print(strings);
-      String? SSID_STORAGE =
+      String? ssidStorage =
           await _sharedPreferencesService.getValueByKey('SSID');
-      String? PASSWD_STORAGE =
+      String? passwdStorage =
           await _sharedPreferencesService.getValueByKey('PASSWD');
-      String? TIME_DISPLAY_STORAGE =
+      String? timeDisplayStorage =
           await _sharedPreferencesService.getValueByKey('TIME_DISPLAY');
-      String? TIME_FONT_STORAGE =
+      String? timeFontStorage =
           await _sharedPreferencesService.getValueByKey('TIME_FONT');
-      String? TABLE_LINE_STORAGE =
+      String? tableLineStorage =
           await _sharedPreferencesService.getValueByKey('TABLE_LINE');
-      String? TABLE_FONT_STORAGE =
+      String? tableFontStorage =
           await _sharedPreferencesService.getValueByKey('TABLE_FONT');
 
-      if ((SSID_STORAGE != strings[0] || PASSWD_STORAGE != strings[1]) &&
-          (TIME_DISPLAY_STORAGE != strings[2] ||
-              TIME_FONT_STORAGE != strings[3] ||
-              TABLE_LINE_STORAGE != strings[4] ||
-              TABLE_FONT_STORAGE != strings[5])) {
-        String cmd_WIFINAME = 'WFNAME(${strings[0]})';
-        String cmd_WIFIPASS = 'WFPASS(${strings[1]})';
-        String cmd_wifi = cmd_WIFINAME + cmd_WIFIPASS;
-        String cmd_CONFIG =
+      if ((ssidStorage != strings[0] || passwdStorage != strings[1]) &&
+          (timeDisplayStorage != strings[2] ||
+              timeFontStorage != strings[3] ||
+              tableLineStorage != strings[4] ||
+              tableFontStorage != strings[5])) {
+        String cmdWifiname = 'WFNAME(${strings[0]})';
+        String cmdWifipass = 'WFPASS(${strings[1]})';
+        String cmdWifi = cmdWifiname + cmdWifipass;
+        String cmdConfig =
             'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
-        String cmd_wifi_config = cmd_wifi + cmd_CONFIG;
-        _socket?.writeln(cmd_wifi_config);
+        String cmdWifiConfig = cmdWifi + cmdConfig;
+        _socket?.writeln(cmdWifiConfig);
         print("send wifi + config");
-      } else if (SSID_STORAGE != strings[0] || PASSWD_STORAGE != strings[1]) {
-        String cmd_WIFINAME = 'WFNAME(${strings[0]})';
-        String cmd_WIFIPASS = 'WFPASS(${strings[1]})';
-        String cmd_wifi = cmd_WIFINAME + cmd_WIFIPASS;
-        _socket?.writeln(cmd_wifi);
+      } else if (ssidStorage != strings[0] || passwdStorage != strings[1]) {
+        String cmdWifiname = 'WFNAME(${strings[0]})';
+        String cmdWifipass = 'WFPASS(${strings[1]})';
+        String cmdWifi = cmdWifiname + cmdWifipass;
+        _socket?.writeln(cmdWifi);
         print("send wifi ");
-      } else if (TIME_DISPLAY_STORAGE != strings[2] ||
-          TIME_FONT_STORAGE != strings[3] ||
-          TABLE_LINE_STORAGE != strings[4] ||
-          TABLE_FONT_STORAGE != strings[5]) {
-        String cmd_CONFIG =
+      } else if (timeDisplayStorage != strings[2] ||
+          timeFontStorage != strings[3] ||
+          tableLineStorage != strings[4] ||
+          tableFontStorage != strings[5]) {
+        String cmdConfig =
             'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
-        _socket?.writeln(cmd_CONFIG);
+        _socket?.writeln(cmdConfig);
         print("send config");
       } else {
-        String cmd_CONFIG =
+        String cmdConfig =
             'CONFIG(${strings[2] == 'false' ? '0' : '1'},${strings[3] == '5x7' ? '1' : '0'},${strings[5] == '5x7' ? '1' : '0'},${strings[4]})';
-        _socket?.writeln(cmd_CONFIG);
+        _socket?.writeln(cmdConfig);
         print("send config");
       }
       await _sharedPreferencesService.updateData('SSID', strings[0]);
@@ -330,15 +328,15 @@ class _MyHomePageState extends State<MyHomePage> {
       await _sharedPreferencesService.updateData('TABLE_LINE', strings[4]);
       await _sharedPreferencesService.updateData('TABLE_FONT', strings[5]);
 
-      List<List<String>>? data_table_read = await _readDataTableAllStorage();
-      if (data_table_read != null) {
-        for (int i = 0; i < data_table_read.length; i++) {
+      List<List<String>>? dataTableRead = await _readDataTableAllStorage();
+      if (dataTableRead != null) {
+        for (int i = 0; i < dataTableRead.length; i++) {
           if (i >= int.parse(TABLE_LINE ?? '0')) {
-            data_table_read[i] = ['', '', ''];
+            dataTableRead[i] = ['', '', ''];
           }
         }
       }
-      await _sharedPreferencesService.saveParentData(data_table_read!);
+      await _sharedPreferencesService.saveParentData(dataTableRead!);
       // print(data_table_read);
       _readDataAllStorage();
       setState(() {});
@@ -364,7 +362,7 @@ class _MyHomePageState extends State<MyHomePage> {
     });
 
     try {
-      _showSnackBar("Reset cấu hình mặc định thiết bị...", duration: Duration(seconds: 3));
+      _showSnackBar("Reset cấu hình mặc định thiết bị...", duration: const Duration(seconds: 3));
       _socket?.writeln('RESET');
 
       /// Reset to default configuration
@@ -396,8 +394,8 @@ class _MyHomePageState extends State<MyHomePage> {
     // print(data_table);
   }
 
-  void OnChange_table(List<List<String>> data_table_change) {
-    data_table = data_table_change;
+  void OnChange_table(List<List<String>> dataTableChange) {
+    data_table = dataTableChange;
     // print(data_table);
   }
 
@@ -416,7 +414,7 @@ class _MyHomePageState extends State<MyHomePage> {
       await _sharedPreferencesService.saveParentData(data_table!);
 
       ///----------------------- TIME BANG TY GIA ---------------
-      String cmd_time = 'TIME(';
+      String cmdTime = 'TIME(';
       var now = DateTime.now();
 
       // Lấy giờ, phút, giây và chuyển thành 2 chữ số nếu cần
@@ -433,42 +431,29 @@ class _MyHomePageState extends State<MyHomePage> {
       // Chú ý: Đổi số 7 thành 0 (Chủ Nhật)
       int thu = now.weekday + 1;
       String thuChuoi = thu.toString();
-      cmd_time += gio +
-          ':' +
-          phut +
-          ':' +
-          giay +
-          ' ' +
-          thuChuoi +
-          '-' +
-          ngay +
-          '-' +
-          thang +
-          '-' +
-          nam +
-          ',';
+      cmdTime += '$gio:$phut:$giay $thuChuoi-$ngay-$thang-$nam,';
 
       ///----------------------- DATA BANG TY GIA ---------------
-      String? TABLE_LINE_STORAGE =
+      String? tableLineStorage =
           await _sharedPreferencesService.getValueByKey('TABLE_LINE');
-      int line_MAX = int.parse(TABLE_LINE_STORAGE ?? '0');
+      int lineMax = int.parse(tableLineStorage ?? '0');
       //print(line_MAX);
-      String cmd_data = 'DATA(';
-      for (int i = 0; i < line_MAX; i++) {
+      String cmdData = 'DATA(';
+      for (int i = 0; i < lineMax; i++) {
         for (int j = 1; j < 3; j++) {
-          cmd_data += data_table![i][j];
-          cmd_data += ',';
+          cmdData += data_table![i][j];
+          cmdData += ',';
         }
-        if (i == (line_MAX - 1)) {
-          cmd_data =
-              cmd_data.replaceRange(cmd_data.length - 1, cmd_data.length, ')');
+        if (i == (lineMax - 1)) {
+          cmdData =
+              cmdData.replaceRange(cmdData.length - 1, cmdData.length, ')');
         }
       }
 
-      String cmd_FINAL = cmd_time + cmd_data;
+      String cmdFinal = cmdTime + cmdData;
       //print(cmd_data);
-      print(cmd_FINAL);
-      _socket?.writeln(cmd_FINAL);
+      print(cmdFinal);
+      _socket?.writeln(cmdFinal);
       _readDataAllStorage();
       setState(() {});
       
@@ -514,104 +499,62 @@ class _MyHomePageState extends State<MyHomePage> {
                   TABLE_FONT: TABLE_FONT,
                 ),
         ),
-        floatingActionButton: AnimatedFloatingActionButton(
-            //Fab list
-            fabButtons: <Widget>[
-              ConfigPage(ConfigToPage, pageTopage),
-              UpdateDevice(UpdateToDevice),
-              ConnectDevice(connectToDevice, connected)
-            ],
-            key: key,
-            durationAnimation: 200,
-            colorStartAnimation: Colors.lightBlue,
-            colorEndAnimation: Colors.white,
-            animatedIconData: AnimatedIcons.menu_close //To principal button
-            ),
-      );
-    } else
-      return Scaffold(body: Center(child: CircularProgressIndicator()));
-  }
-
-  ///----------------- FLOATTING BUTTON -------------------
-  /// when you want to close the menu you have to create
-  final GlobalKey<AnimatedFloatingActionButtonState> key =
-      GlobalKey<AnimatedFloatingActionButtonState>();
-
-  /// and then assign it to the our widget library
-  Widget ConfigPage(ConfigToPage, bool pageTopage) {
-    return Container(
-      child: FloatingActionButton(
-        backgroundColor: Colors.green,
-        onPressed: ConfigToPage,
-        heroTag: "ConfigPage",
-        tooltip: 'Config',
-        child: Icon(
-          pageTopage ? Icons.settings : Icons.home,
-          size: 40,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-
-  Widget ConnectDevice(
-    connectToDevice,
-    bool connected,
-  ) {
-    return Container(
-      child: FloatingActionButton(
-        backgroundColor: isConnecting 
-          ? Colors.orange 
-          : (connected ? Colors.red : Colors.green),
-        onPressed: isConnecting ? null : connectToDevice,
-        heroTag: "ConnectDevice",
-        tooltip: isConnecting ? 'Đang kết nối...' : (connected ? 'Ngắt kết nối' : 'Kết nối'),
-        child: isConnecting
-            ? SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
-            : connected
-                ? Icon(
-                    Icons.sensors_off,
-                    size: 40,
-                    color: Colors.white,
-                  )
-                : Icon(
-                    Icons.sensors,
-                    size: 40,
-                    color: Colors.white,
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: Colors.blue,
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              builder: (BuildContext context) {
+                return Container(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        leading: Icon(pageTopage ? Icons.settings : Icons.home),
+                        title: const Text('Config'),
+                        onTap: () {
+                          Navigator.pop(context);
+                          ConfigToPage();
+                        },
+                      ),
+                      ListTile(
+                        leading: isConnecting 
+                          ? const CircularProgressIndicator() 
+                          : Icon(connected ? Icons.sensors_off : Icons.sensors),
+                        title: Text(isConnecting 
+                          ? 'Đang kết nối...' 
+                          : (connected ? 'Ngắt kết nối' : 'Kết nối')),
+                        onTap: isConnecting ? null : () {
+                          Navigator.pop(context);
+                          connectToDevice();
+                        },
+                      ),
+                      ListTile(
+                        leading: isUpdating 
+                          ? const CircularProgressIndicator() 
+                          : const Icon(Icons.update),
+                        title: Text(isUpdating 
+                          ? 'Đang cập nhật...' 
+                          : 'Cập nhật dữ liệu'),
+                        onTap: isUpdating ? null : () {
+                          Navigator.pop(context);
+                          UpdateToDevice();
+                        },
+                      ),
+                    ],
                   ),
-      ),
-    );
+                );
+              },
+            );
+          },
+          child: const Icon(Icons.menu),
+        ),
+      );
+    } else {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
   }
 
-  Widget UpdateDevice(UpdateToDevice) {
-    return Container(
-      child: FloatingActionButton(
-        backgroundColor: isUpdating ? Colors.orange : Colors.green,
-        onPressed: isUpdating ? null : UpdateToDevice,
-        heroTag: "UpdateDevice",
-        tooltip: isUpdating ? 'Đang cập nhật...' : 'Cập nhật dữ liệu',
-        child: isUpdating
-            ? SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
-            : Icon(
-                Icons.update,
-                size: 40,
-                color: Colors.white,
-              ),
-      ),
-    );
-  }
+
 }

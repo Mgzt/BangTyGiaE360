@@ -46,7 +46,7 @@ void main() {
 
     // Find the settings/config floating action button and tap it
     final configButton = find.byIcon(Icons.settings);
-    if (await tester.any(configButton)) {
+    if (tester.any(configButton)) {
       await tester.tap(configButton);
       await tester.pump();
 

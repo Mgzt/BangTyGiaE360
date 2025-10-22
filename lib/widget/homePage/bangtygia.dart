@@ -6,11 +6,11 @@ class BangTyGia extends StatefulWidget {
   final List<List<String>> data_table;
   final Function(List<List<String>>) OnSubmit_change;
   const BangTyGia({
-    Key? key,
+    super.key,
     required this.numberLine,
     required this.data_table,
     required this.OnSubmit_change,
-  }) : super(key: key);
+  });
   @override
   State<BangTyGia> createState() => _BangTyGiaState();
 }
@@ -38,21 +38,21 @@ class _BangTyGiaState extends State<BangTyGia> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(
+          const SizedBox(
             height: 20,
           ),
           Container(
               alignment: Alignment.center,
               width: double.infinity,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 border: Border(
                   top: BorderSide(color: Colors.black, width: 2.0),
                   left: BorderSide(color: Colors.black, width: 2.0),
                   right: BorderSide(color: Colors.black, width: 2.0),
                 ),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
+              child: const Padding(
+                padding: EdgeInsets.all(8.0),
                 child: Text(
                   "Bảng tỷ giá",
                   style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
@@ -63,7 +63,7 @@ class _BangTyGiaState extends State<BangTyGia> {
               Container(
                 alignment: Alignment.center,
                 width: double.infinity,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   border: Border(
                     top: BorderSide(color: Colors.black, width: 2.0),
                     left: BorderSide(color: Colors.black, width: 2.0),
@@ -75,7 +75,7 @@ class _BangTyGiaState extends State<BangTyGia> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Text(
+                      const Text(
                         "Vàng",
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
@@ -87,7 +87,7 @@ class _BangTyGiaState extends State<BangTyGia> {
                         width: 1, //
                         color: Colors.black, // Màu sắc của gạch ngang
                       ),
-                      Text(
+                      const Text(
                         "Mua vào",
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
@@ -99,7 +99,7 @@ class _BangTyGiaState extends State<BangTyGia> {
                         width: 1, // Chiều rộng của gạch ngang
                         color: Colors.black, // Màu sắc của gạch ngang
                       ),
-                      Text(
+                      const Text(
                         "Bán ra",
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
@@ -118,7 +118,7 @@ class _BangTyGiaState extends State<BangTyGia> {
                 ),
                 child: ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: widget.numberLine,
                   itemBuilder: (context, index) {
                     return InputRowWidget(index,
@@ -142,7 +142,7 @@ class InputRowWidget extends StatelessWidget {
   final Function(List<String>, int) onInputValuesChanged;
   int NumberOfLine = 5;
   InputRowWidget(this.index,
-      {required this.onInputValuesChanged, required this.table_data_element});
+      {super.key, required this.onInputValuesChanged, required this.table_data_element});
 
   @override
   Widget build(BuildContext context) {
@@ -155,22 +155,22 @@ class InputRowWidget extends StatelessWidget {
           text: table_data_element.length > 2 ? table_data_element[2] : ''),
     ];
 
-    controllers.forEach((controller) {
+    for (var controller in controllers) {
       controller.addListener(() {
         List<String> values =
             controllers.map((controller) => controller.text).toList();
         onInputValuesChanged(values, index);
       });
-    });
+    }
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         Expanded(
           child: Padding(
-            padding: EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(8.0),
             child: TextField(
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
               controller: controllers[0],
               decoration: InputDecoration(
                 hintText: table_data_element[0].isEmpty
@@ -182,10 +182,10 @@ class InputRowWidget extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(8.0),
             child: TextField(
-              style: TextStyle(color: Colors.green),
-              keyboardType: TextInputType.numberWithOptions(decimal: false),
+              style: const TextStyle(color: Colors.green),
+              keyboardType: const TextInputType.numberWithOptions(decimal: false),
               inputFormatters: [
                 LengthLimitingTextInputFormatter(
                     NumberOfLine), // giới hạn 5 chữ số
@@ -202,11 +202,11 @@ class InputRowWidget extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(8.0),
             child: TextField(
-              style: TextStyle(color: Colors.red),
+              style: const TextStyle(color: Colors.red),
               controller: controllers[2],
-              keyboardType: TextInputType.numberWithOptions(decimal: false),
+              keyboardType: const TextInputType.numberWithOptions(decimal: false),
               inputFormatters: [
                 LengthLimitingTextInputFormatter(
                     NumberOfLine), // giới hạn 5 chữ số
