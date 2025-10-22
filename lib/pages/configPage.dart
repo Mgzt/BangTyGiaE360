@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../storage/storageShare.dart';
 import 'package:flutter/services.dart';
 
 class Configpage extends StatefulWidget {
