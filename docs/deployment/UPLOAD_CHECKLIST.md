@@ -10,7 +10,7 @@
 
 ## 📝 Thông tin App
 
-- **Package Name**: `com.e360.bangtygia`
+- **Package Name**: `com.bangtygia.e360.goldprice`
 - **App Name**: Bảng Tỷ Giá Vàng E360
 - **Version**: 1.0.0
 - **Category**: Finance

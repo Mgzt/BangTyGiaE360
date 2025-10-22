@@ -54,7 +54,7 @@ cat docs/deployment/UPLOAD_CHECKLIST.md
 
 ### 🔧 App Information
 
-- **Package Name**: `com.e360.bangtygia`
+- **Package Name**: `com.bangtygia.e360.goldprice`
 - **App Name**: Bảng Tỷ Giá Vàng E360
 - **Version**: 1.0.0 (Build 2)
 - **Category**: Finance

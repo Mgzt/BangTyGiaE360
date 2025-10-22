@@ -23,7 +23,8 @@
 
 ## 📝 **App Information**
 
-- **Package Name**: `com.example.bangtygia`
+- **Package Name**: `com.bangtygia.e360.goldprice`
+- **App Name**: Bảng Tỷ Giá Vàng E360
 - **Version**: 1.0.0
 - **Build Number**: 2
 - **Target SDK**: Android 34 (API level 34)
