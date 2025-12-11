@@ -10,7 +10,7 @@ class LogoName extends StatefulWidget {
 class _LogoNameState extends State<LogoName> {
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return const Padding(
       padding: EdgeInsets.all(8.0),
       child: Column(
         children: [

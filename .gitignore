@@ -5,9 +5,11 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.swiftpm/
 migrate_working_dir/
 
 # IntelliJ related
@@ -30,6 +32,17 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+build/
+
+# iOS build files
+/ios/Pods/
+/ios/.symlinks/
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Flutter.podspec
+/ios/Runner.xcworkspace/xcuserdata/
+/ios/Runner.xcodeproj/xcuserdata/
+/ios/DerivedData/
+/ios/Frameworks/
 
 # Symbolication related
 app.*.symbols
@@ -41,3 +54,65 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
+/android/.gradle/
+/android/app/build/
+/android/gradle/
+/android/local.properties
+/android/key.properties
+
+# Temporary files and cache
+temp_*
+*_temp.*
+*_test.*
+*.tmp
+local_cache/
+flutter_local/
+
+# Development scripts
+flutter_*.sh
+run_*.sh 
+*_run.sh
+*_wrapper.sh
+
+# Build cache
+.cxx/
+*.dSYM/
+
+# IDE files
+.vscode/settings.json
+.idea/
+
+# Documentation files during development  
+IMPLEMENTATION_*.md
+ISSUES_*.md  
+FIXES.md
+
+# Xcode build files
+DerivedData/
+*.hmap
+*.ipa
+*.xcarchive
+
+# Android NDK
+/android/app/src/main/jniLibs/
+/android/ndk/
+*.so
+
+# Keystore files (sensitive)
+*.jks
+*.keystore
+upload-keystore.jks
+app-release.apk
+app-debug.apk
+
+# Package files
+*.apk
+*.aab
+*.ipa
+*.app
+
+# Environment specific
+.env
+.env.local
+.env.production

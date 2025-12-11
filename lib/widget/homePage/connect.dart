@@ -6,12 +6,12 @@ class ConnectActive extends StatefulWidget {
   final Function(BuildContext) HANDLE_SCAN;
   final Function(BuildContext) HANDLE_SAVE;
   const ConnectActive({
-    Key? key,
+    super.key,
     required this.OnSubmit_TABLE,
     required this.HANDLE_TEST,
     required this.HANDLE_SCAN,
     required this.HANDLE_SAVE,
-  }) : super(key: key);
+  });
 
   @override
   State<ConnectActive> createState() => _ConnectActiveState();
@@ -27,7 +27,7 @@ class _ConnectActiveState extends State<ConnectActive> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Expanded(
+            const Expanded(
                 child: Text(
               "Chức năng",
               style: TextStyle(
@@ -45,10 +45,10 @@ class _ConnectActiveState extends State<ConnectActive> {
                       widget.HANDLE_TEST(context);
                     },
                     style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.all<Color>(
+                      backgroundColor: WidgetStateProperty.all<Color>(
                           Colors.blue), // Màu nền của nút
                     ),
-                    child: Row(
+                    child: const Row(
                       children: [
                         Icon(
                           Icons.safety_check,
@@ -67,10 +67,10 @@ class _ConnectActiveState extends State<ConnectActive> {
                       widget.HANDLE_SCAN(context);
                     },
                     style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.all<Color>(
+                      backgroundColor: WidgetStateProperty.all<Color>(
                           Colors.orange), // Màu nền của nút
                     ),
-                    child: Row(
+                    child: const Row(
                       children: [
                         Icon(
                           Icons.wifi_tethering,
@@ -88,10 +88,10 @@ class _ConnectActiveState extends State<ConnectActive> {
                       widget.OnSubmit_TABLE();
                     },
                     style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.all<Color>(
+                      backgroundColor: WidgetStateProperty.all<Color>(
                           Colors.green), // Màu nền của nút
                     ),
-                    child: Row(
+                    child: const Row(
                       children: [
                         Icon(
                           Icons.save,

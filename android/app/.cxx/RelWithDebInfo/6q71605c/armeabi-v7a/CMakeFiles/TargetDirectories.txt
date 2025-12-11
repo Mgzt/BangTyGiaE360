@@ -1,2 +1,0 @@
-E:/softwareflutter/bangtygia/android/app/.cxx/RelWithDebInfo/6q71605c/armeabi-v7a/CMakeFiles/edit_cache.dir
-E:/softwareflutter/bangtygia/android/app/.cxx/RelWithDebInfo/6q71605c/armeabi-v7a/CMakeFiles/rebuild_cache.dir

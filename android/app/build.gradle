@@ -22,8 +22,8 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.bangtygia"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.bangtygia.e360.goldprice"
+    compileSdk 34
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -36,7 +36,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.e360.bangtygia"
+        applicationId = "com.bangtygia.e360.goldprice"
         minSdkVersion flutter.minSdkVersion
         targetSdk = 36
         versionCode = flutterVersionCode.toInteger()
@@ -57,6 +57,7 @@ android {
             signingConfig signingConfigs.release
         }
     }
+    buildToolsVersion '34.0.0'
 }
 
 flutter {

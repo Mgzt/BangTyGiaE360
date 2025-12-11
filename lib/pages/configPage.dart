@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../storage/storageShare.dart';
 import 'package:flutter/services.dart';
 
 class Configpage extends StatefulWidget {
@@ -14,7 +13,7 @@ class Configpage extends StatefulWidget {
   final Function(List<String>) OnSubmit_CONFIG;
   final VoidCallback RESET_CONFIG;
   const Configpage({
-    Key? key,
+    super.key,
     required this.IPV4,
     required this.PORT,
     required this.SSID,
@@ -25,7 +24,7 @@ class Configpage extends StatefulWidget {
     required this.TABLE_FONT,
     required this.OnSubmit_CONFIG,
     required this.RESET_CONFIG,
-  }) : super(key: key);
+  });
 
   @override
   State<Configpage> createState() => _ConfigpageState();
@@ -51,17 +50,19 @@ class _ConfigpageState extends State<Configpage> {
   }
 
   void OnSubmit_TIME_DISPLAY(bool value) {
-    if (value)
+    if (value) {
       DATA_INPUT[2] = 'true';
-    else
+    } else {
       DATA_INPUT[2] = 'false';
+    }
   }
 
   void OnSubmit_TIME_FONT(bool value) {
-    if (value)
+    if (value) {
       DATA_INPUT[3] = '3x4';
-    else
+    } else {
       DATA_INPUT[3] = '5x7';
+    }
   }
 
   void OnSubmit_TABLE_LINE(List<String> strings) {
@@ -69,15 +70,16 @@ class _ConfigpageState extends State<Configpage> {
   }
 
   void OnSubmit_TABLE_FONT(bool value) {
-    if (value)
+    if (value) {
       DATA_INPUT[5] = '3x4';
-    else
+    } else {
       DATA_INPUT[5] = '5x7';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: double.infinity,
       width: double.infinity,
       // alignment: Alignment.center,
@@ -88,10 +90,10 @@ class _ConfigpageState extends State<Configpage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              SizedBox(
+              const SizedBox(
                 height: 15,
               ),
-              Text(
+              const Text(
                 "CÀI ĐẶT",
                 style: TextStyle(
                     fontSize: 30,
@@ -99,7 +101,7 @@ class _ConfigpageState extends State<Configpage> {
                     fontWeight: FontWeight.bold,
                     fontFamily: "ChakraPetch"),
               ),
-              SizedBox(
+              const SizedBox(
                 height: 15,
               ),
               buildSettingsSection(
@@ -116,7 +118,7 @@ class _ConfigpageState extends State<Configpage> {
                   OnSubmit_TIME_FONT,
                   OnSubmit_TABLE_LINE,
                   OnSubmit_TABLE_FONT),
-              SizedBox(
+              const SizedBox(
                 height: 20,
               ),
               Row(
@@ -129,7 +131,7 @@ class _ConfigpageState extends State<Configpage> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red, // Màu nền xanh lá cây
                     ),
-                    child: Text('Reset',
+                    child: const Text('Reset',
                         style: TextStyle(color: Colors.white)), // Màu chữ trắng
                   ),
                   ElevatedButton(
@@ -139,7 +141,7 @@ class _ConfigpageState extends State<Configpage> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green, // Màu nền xanh lá cây
                     ),
-                    child: Text('Lưu cấu hình',
+                    child: const Text('Lưu cấu hình',
                         style: TextStyle(color: Colors.white)), // Màu chữ trắng
                   ),
                 ],
@@ -157,16 +159,16 @@ Widget buildSettingsSection(
     PORT,
     SSID,
     PASSWD,
-    TIME_DISPLAY,
-    TIME_FONT,
-    TABLE_LINE,
-    TABLE_FONT,
-    OnSubmit_WIFI,
-    OnSubmit_TIME_DISPLAY,
-    OnSubmit_TIME_FONT,
-    OnSubmit_LINE,
-    OnSubmit_TABLE_FONT) {
-  return Container(
+    timeDisplay,
+    timeFont,
+    tableLine,
+    tableFont,
+    onsubmitWifi,
+    onsubmitTimeDisplay,
+    onsubmitTimeFont,
+    onsubmitLine,
+    onsubmitTableFont) {
+  return SizedBox(
     width: double.infinity,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,32 +178,32 @@ Widget buildSettingsSection(
         buildSubtitle("Cấu hình WIFI"),
         INPUT_CONFIG(
             typeInput: "NO_REG",
-            onInputSubmitted: OnSubmit_WIFI,
+            onInputSubmitted: onsubmitWifi,
             inputNames: [SSID, PASSWD],
-            hintTexts: ['Enter SSID', 'Enter password']),
+            hintTexts: const ['Enter SSID', 'Enter password']),
         buildSubtitle("Cấu hình thời gian"),
         DisplayOptionsWidget(
             title: "Hiển thị",
-            onBooleanValueChange: OnSubmit_TIME_DISPLAY,
-            initialDisplayOption: TIME_DISPLAY,
+            onBooleanValueChange: onsubmitTimeDisplay,
+            initialDisplayOption: timeDisplay,
             option1: "Có",
             option2: "Không"),
         DisplayOptionsWidget(
             title: "FONT",
-            onBooleanValueChange: OnSubmit_TIME_FONT,
-            initialDisplayOption: TIME_FONT,
+            onBooleanValueChange: onsubmitTimeFont,
+            initialDisplayOption: timeFont,
             option1: "3X4",
             option2: "5X7"),
         buildSubtitle("Cấu hình bảng tỷ giá"),
         INPUT_CONFIG(
             typeInput: "REG_LINE",
-            onInputSubmitted: OnSubmit_LINE,
-            inputNames: [TABLE_LINE],
-            hintTexts: ['Nhập số dòng']),
+            onInputSubmitted: onsubmitLine,
+            inputNames: [tableLine],
+            hintTexts: const ['Nhập số dòng']),
         DisplayOptionsWidget(
             title: "FONT",
-            onBooleanValueChange: OnSubmit_TABLE_FONT,
-            initialDisplayOption: TABLE_FONT,
+            onBooleanValueChange: onsubmitTableFont,
+            initialDisplayOption: tableFont,
             option1: "3X4",
             option2: "5X7"),
       ],
@@ -212,14 +214,14 @@ Widget buildSettingsSection(
 Widget buildIPV4Row(IPV4) {
   return Row(
     children: [
-      Text(
+      const Text(
         "IPV4:",
         style: TextStyle(
             fontSize: 25, fontWeight: FontWeight.bold, color: Colors.black),
       ),
       Text(
         IPV4,
-        style: TextStyle(fontSize: 20),
+        style: const TextStyle(fontSize: 20),
       ),
     ],
   );
@@ -228,14 +230,14 @@ Widget buildIPV4Row(IPV4) {
 Widget buildPortRow(PORT) {
   return Row(
     children: [
-      Text(
+      const Text(
         "PORT:",
         style: TextStyle(
             fontSize: 25, fontWeight: FontWeight.bold, color: Colors.black),
       ),
       Text(
         PORT,
-        style: TextStyle(fontSize: 20),
+        style: const TextStyle(fontSize: 20),
       ),
     ],
   );
@@ -244,7 +246,7 @@ Widget buildPortRow(PORT) {
 Widget buildSubtitle(String text) {
   return Text(
     text,
-    style: TextStyle(
+    style: const TextStyle(
         fontSize: 25,
         color: Colors.black,
         fontWeight: FontWeight.bold,
@@ -261,7 +263,7 @@ class INPUT_CONFIG extends StatelessWidget {
   List<TextEditingController> controllers = [];
 
   INPUT_CONFIG(
-      {required this.inputNames,
+      {super.key, required this.inputNames,
       required this.typeInput,
       required this.hintTexts,
       required this.onInputSubmitted}) {
@@ -277,7 +279,7 @@ class INPUT_CONFIG extends StatelessWidget {
       for (int i = 0; i < inputNames.length; i++) {
         textFields.add(
           Padding(
-            padding: EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(8.0),
             child: TextField(
               controller: controllers[i],
               // Onsubmit
@@ -300,16 +302,23 @@ class INPUT_CONFIG extends StatelessWidget {
       for (int i = 0; i < inputNames.length; i++) {
         textFields.add(
           Padding(
-            padding: EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(8.0),
             child: TextField(
               controller: controllers[i],
+              // Input validation based on field type
+              inputFormatters: _getInputFormatters(i),
+              maxLength: _getMaxLength(i),
               // Onsubmit
               onChanged: (value) {
-                onInputSubmitted(getTextFieldValues());
+                if (_validateInput(value, i)) {
+                  onInputSubmitted(getTextFieldValues());
+                }
               },
               decoration: InputDecoration(
                 labelText: inputNames[i],
                 hintText: i < hintTexts.length ? hintTexts[i] : '',
+                errorText: _getErrorText(controllers[i].text, i),
+                counterText: '', // Hide character counter
               ),
             ),
           ),
@@ -321,6 +330,49 @@ class INPUT_CONFIG extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: textFields,
     );
+  }
+
+  // Input validation helper methods
+  List<TextInputFormatter> _getInputFormatters(int index) {
+    if (inputNames[index].contains('SSID')) {
+      // SSID: allow alphanumeric and basic symbols, max 32 chars
+      return [LengthLimitingTextInputFormatter(32)];
+    } else if (inputNames[index].contains('PASSWD')) {
+      // Password: allow all printable characters, max 63 chars
+      return [
+        LengthLimitingTextInputFormatter(63),
+        FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9!@#$%^&*()_+=\-\[\]{}|;:,.<>?]')),
+      ];
+    }
+    return [];
+  }
+
+  int? _getMaxLength(int index) {
+    if (inputNames[index].contains('SSID')) return 32;
+    if (inputNames[index].contains('PASSWD')) return 63;
+    return null;
+  }
+
+  bool _validateInput(String value, int index) {
+    if (inputNames[index].contains('SSID')) {
+      return value.isNotEmpty && value.length <= 32;
+    } else if (inputNames[index].contains('PASSWD')) {
+      return value.length >= 8 && value.length <= 63; // WPA2 minimum
+    }
+    return true;
+  }
+
+  String? _getErrorText(String value, int index) {
+    if (value.isEmpty) return null;
+    
+    if (inputNames[index].contains('SSID')) {
+      if (value.length > 32) return 'SSID quá dài (tối đa 32 ký tự)';
+      if (value.trim().isEmpty) return 'SSID không được để trống';
+    } else if (inputNames[index].contains('PASSWD')) {
+      if (value.length < 8) return 'Mật khẩu ít nhất 8 ký tự';
+      if (value.length > 63) return 'Mật khẩu quá dài (tối đa 63 ký tự)';
+    }
+    return null;
   }
 
   List<String> getTextFieldValues() {
@@ -339,8 +391,8 @@ class DisplayOptionsWidget extends StatefulWidget {
   final String option1;
   final String option2;
   final Function(bool) onBooleanValueChange;
-  DisplayOptionsWidget(
-      {required this.initialDisplayOption,
+  const DisplayOptionsWidget(
+      {super.key, required this.initialDisplayOption,
       required this.title,
       required this.option1,
       required this.option2,
@@ -365,7 +417,7 @@ class _DisplayOptionsWidgetState extends State<DisplayOptionsWidget> {
       children: [
         Text(
           widget.title,
-          style: TextStyle(color: Colors.black, fontSize: 20, fontFamily: ''),
+          style: const TextStyle(color: Colors.black, fontSize: 20, fontFamily: ''),
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,7 +432,7 @@ class _DisplayOptionsWidgetState extends State<DisplayOptionsWidget> {
                 onChanged: (value) {
                   widget.onBooleanValueChange(value!);
                   setState(() {
-                    _displayOption = value as bool;
+                    _displayOption = value;
                   });
                 },
               ),
@@ -395,7 +447,7 @@ class _DisplayOptionsWidgetState extends State<DisplayOptionsWidget> {
                 onChanged: (value) {
                   widget.onBooleanValueChange(value!);
                   setState(() {
-                    _displayOption = value as bool;
+                    _displayOption = value;
                   });
                 },
               ),

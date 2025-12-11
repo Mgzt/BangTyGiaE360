@@ -14,7 +14,7 @@ class homePage extends StatefulWidget {
   final Function(BuildContext) HANDLE_SAVE;
   final Function(List<List<String>>) OnSubmit_change;
   const homePage({
-    Key? key,
+    super.key,
     required this.numberLine,
     required this.data_table,
     required this.OnSubmit_TABLE,
@@ -23,12 +23,13 @@ class homePage extends StatefulWidget {
     required this.HANDLE_TEST,
     required this.HANDLE_SCAN,
     required this.HANDLE_SAVE,
-  }) : super(key: key);
+  });
   @override
   State<homePage> createState() => _homePageState();
 }
 
 class _homePageState extends State<homePage> {
+  @override
   void initState() {
     super.initState();
     // print('home:${widget.data_table}');
@@ -41,7 +42,7 @@ class _homePageState extends State<homePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Expanded(flex: 1, child: Container(child: LogoName())),
+          Expanded(flex: 1, child: Container(child: const LogoName())),
           Expanded(
               flex: 2,
               child: Container(

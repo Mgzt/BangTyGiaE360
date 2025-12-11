@@ -6,9 +6,9 @@ import 'package:intl/date_symbol_data_local.dart';
 class TimeWidget extends StatefulWidget {
   final bool isConnected;
   const TimeWidget({
-    Key? key,
+    super.key,
     required this.isConnected,
-  }) : super(key: key);
+  });
 
   @override
   State<TimeWidget> createState() => _TimeWidgetState();
@@ -28,7 +28,7 @@ class _TimeWidgetState extends State<TimeWidget> {
   }
 
   void _startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() {
         _currentTime = DateFormat('HH:mm:ss a', 'vi_VN').format(DateTime.now());
         // Thay thế "SA" và "CH" thành "AM" và "PM"
@@ -51,7 +51,7 @@ class _TimeWidgetState extends State<TimeWidget> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(
+          const SizedBox(
             height: 10,
           ),
           Expanded(
@@ -65,12 +65,12 @@ class _TimeWidgetState extends State<TimeWidget> {
                     size: 30,
                     color: widget.isConnected ? Colors.green : Colors.red,
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 10,
                   ),
                   Text(
                     widget.isConnected ? "Đã kết nối" : "Chưa kết nối",
-                    style: TextStyle(color: Colors.black, fontSize: 20),
+                    style: const TextStyle(color: Colors.black, fontSize: 20),
                   )
                 ],
               )),
@@ -83,7 +83,7 @@ class _TimeWidgetState extends State<TimeWidget> {
                   Text(
                     DateFormat('EEEE, dd MMMM, yyyy', 'vi_VN')
                         .format(DateTime.now()),
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontWeight: FontWeight.w500,
                         fontSize: 20,
                         fontFamily: 'ChakraPetch'),
@@ -95,7 +95,7 @@ class _TimeWidgetState extends State<TimeWidget> {
             child: Text(
               textAlign: TextAlign.center,
               _currentTime,
-              style: TextStyle(
+              style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 65,
                   fontFamily: 'ChakraPetch'),
